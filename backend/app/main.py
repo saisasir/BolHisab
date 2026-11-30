@@ -7,7 +7,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-DB_PATH = os.getenv("DATABASE_PATH", "/app/data/bolhisab.db")
+default_db = "/tmp/bolhisab.db" if os.getenv("VERCEL") else "/app/data/bolhisab.db"
+DB_PATH = os.getenv("DATABASE_PATH", default_db)
 os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 
 app = FastAPI(title="BolHisab API", version="1.0.0")
