@@ -1,0 +1,17 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - bolhisab_data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/bolhisab.db
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+volumes:
+  bolhisab_data:
