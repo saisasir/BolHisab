@@ -23,7 +23,6 @@ import { spokenRupees, browserSpeaker } from "./speech";
 const IST = "Asia/Kolkata";
 const KIND_LABEL = { credit: "Credit added", payment: "Payment received", expense: "Business expense" };
 const EXAMPLES = ['"Ramesh credit 500"', '"Ramesh paid 300"', '"Record 250 expense for vegetables"'];
-const WELCOME = "Good morning! Tell me what happened in your shop.";
 const VOICE_UNAVAILABLE_LABEL = "Voice is unavailable in this browser. Typing or Wispr Flow dictation into the command box works.";
 
 const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -307,6 +306,7 @@ export default function App() {
   );
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const welcome = `${greeting}! Tell me what happened in your shop.`;
   const working = flow.status === STATUS.INTERPRETING || flow.status === STATUS.SAVING;
   const secondsLeft = flow.undoUntil && nowTick
     ? Math.max(0, Math.ceil((flow.undoUntil - nowTick) / 1000))
@@ -335,7 +335,7 @@ export default function App() {
 
         <section className="voice-card">
           <div className="voice-copy"><div className="voice-kicker"><Sparkles size={14}/> YOUR VOICE ASSISTANT</div><h2>Say it. <em>We'll handle it.</em></h2><p>Record credit, collect payments or check balances — just speak naturally.</p>
-            <div className="voice-status" role="status"><span className={listening?"pulse-dot":""}/>{flow.message || WELCOME}</div>
+            <div className="voice-status" role="status"><span className={listening?"pulse-dot":""}/>{flow.message || welcome}</div>
             {voiceError && <div className="voice-error" role="alert"><span>{voiceError}</span>{voiceSupported && <button type="button" onClick={startVoice}>Try again</button>}</div>}
             <div className="command-row"><input aria-label="Command" value={command} onChange={e=>setCommand(e.target.value)} onKeyDown={e=>{ if (e.key==="Enter") submitCommand(command); }} placeholder='Try "Ramesh credit 500" or "Ramesh paid 300"' disabled={working}/><button type="button" onClick={()=>submitCommand(command)} disabled={working || !command.trim()}>{flow.status===STATUS.INTERPRETING?"Working…":"Process command"} <ArrowUpRight size={16}/></button></div>
           </div>

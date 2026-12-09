@@ -513,57 +513,57 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 11.6, 12.3_
     - _Design: Deployment and Configuration, Environment variables_
 
-- [ ] 17. Commit frontend and deployment work
+- [x] 17. Commit frontend and deployment work
   - Stage `frontend/` source, config, tests, lockfile, `docker-compose.yml`, `.env.example`, and the nginx config.
   - Commit on `round3-stabilisation`.
   - _Requirements: 1.2_
   - _Design: Delivery Plan, commits 4 and 5_
 
-- [ ] 18. Quality gates: build, lint, type check, tests, secret scan, and layout check
-  - [ ] 18.1 Run the production build
+- [x] 18. Quality gates: build, lint, type check, tests, secret scan, and layout check
+  - [x] 18.1 Run the production build
     - Run `npm run build` in `frontend/`. Fix any error in the source files. Record the exit code.
     - _Requirements: 13.4, 14.7_
     - _Design: Testing Strategy, commands_
 
-  - [ ] 18.2 Run the backend lint and type check
+  - [x] 18.2 Run the backend lint and type check
     - Run `python -m ruff check .` and `python -m mypy app` in `backend/`. Fix every reported error. Record the exit codes.
     - _Requirements: 14.6, 14.7_
     - _Design: Testing Strategy, Lint commands; A1_
 
-  - [ ] 18.3 Run the frontend lint
+  - [x] 18.3 Run the frontend lint
     - Run `npm run lint` in `frontend/`. Fix every error. Record the exit code.
     - _Requirements: 14.6, 14.7_
     - _Design: Testing Strategy, Lint commands_
 
-  - [ ] 18.4 Run the full backend and frontend test suites
+  - [x] 18.4 Run the full backend and frontend test suites
     - Run `python -m pytest` in `backend/` and `npm run test` in `frontend/`. Fix failures in code under test, not in the tests, unless the test contradicts the requirements. Record pass count, fail count, and exit code.
     - _Requirements: 14.7_
     - _Design: Testing Strategy_
 
-  - [ ] 18.5 Scan for secrets
+  - [x] 18.5 Scan for secrets
     - Search the repository and `frontend/dist/` for API keys, tokens, and secret-like strings. Confirm `CORS_ORIGINS` and other environment values hold no secrets.
     - _Requirements: 12.3_
     - _Design: Deployment and Configuration_
 
-  - [ ] 18.6 Create the Playwright layout check
+  - [x] 18.6 Create the Playwright layout check
     - Create `frontend/playwright.config.js` (serve the built app with `vite preview` on port 4173, with the backend mocked by route interception in tests).
     - Create `frontend/e2e/layout.spec.js`. Check the main screen and the review card at widths 375, 768, and 1440.
     - _Requirements: 14.8, 7.7_
     - _Design: Testing Strategy, Manual checks; A2_
 
-  - [ ] 18.7 Run the layout check and save screenshots
+  - [x] 18.7 Run the layout check and save screenshots
     - Run `npm run e2e` in `frontend/`. Assert no horizontal scroll at each width and that the review card controls are visible at 375 pixels.
     - Save screenshots to `.kiro/specs/round3-stabilisation-core-feature/screenshots/`.
     - Record the results in the final report. A person still needs to view the screenshots (see task 20.1).
     - _Requirements: 14.8, 7.7_
     - _Design: Testing Strategy, Manual checks_
 
-- [ ] 19. Checkpoint: Ensure all tests pass, ask the user if questions arise.
+- [x] 19. Checkpoint: Ensure all tests pass, ask the user if questions arise.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.7_
 
 - [ ] 20. Write the final report and publish the branch
-  - [ ] 20.1 Write `ROUND3_REPORT.md` at the repository root
+  - [x] 20.1 Write `ROUND3_REPORT.md` at the repository root
     - Describe the verified architecture, including the absence of an LLM and the Web Speech API use (Req 15.1).
     - List every finding F-01 to F-22 with its ID, priority, status (fixed, deferred, or accepted), and the commit or file (Req 15.2).
     - Give a before-and-after comparison of the voice flow (Req 15.3).
@@ -575,7 +575,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 14.8_
     - _Design: Delivery Plan, commit 6; Open Questions and Requirement Conflicts_
 
-  - [ ] 20.2 Remove the regression worktree and commit the report
+  - [x] 20.2 Remove the regression worktree and commit the report
     - Run `git worktree remove %TEMP%\bolhisab-r2` and `git worktree prune`.
     - Commit `ROUND3_REPORT.md` and the screenshots on `round3-stabilisation`.
     - _Requirements: 1.2, 15.4_
