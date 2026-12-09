@@ -150,33 +150,33 @@ Changes this plan makes beyond the design text. Confirm each one.
   - _Requirements: 1.2_
   - _Design: Delivery Plan, commit 2_
 
-- [ ] 5. Storage layer: `backend/app/store.py`
-  - [ ] 5.1 Add `connect()`, `ensure_schema()`, and the idempotency table
+- [x] 5. Storage layer: `backend/app/store.py`
+  - [x] 5.1 Add `connect()`, `ensure_schema()`, and the idempotency table
     - `connect()` is a context manager with `timeout=5`. It commits or rolls back, and it always closes the connection.
     - `ensure_schema(path)` runs once per path. It creates the unique `NOCASE` index on `customers(name)` and the `idempotency_keys` table, then sets `PRAGMA user_version = 2`. It does not rewrite existing rows.
     - _Requirements: 11.5, 9.8, 8.2, 14.4_
     - _Design: Backend: store; Data Models, New objects; Data Models, Existing tables_
 
-  - [ ] 5.2 Add storage mode and database path resolution
+  - [x] 5.2 Add storage mode and database path resolution
     - Default path: `backend/data/bolhisab.db` outside Docker and Vercel. `/tmp/bolhisab.db` when `VERCEL` is set. Create the directory at schema setup time, not at import time.
     - Report `persistent` or `ephemeral` with a function that the health route can call. `ephemeral` applies when the path starts with `/tmp`.
     - _Requirements: 11.1, 11.2, 11.4, 14.4_
     - _Design: Deployment and Configuration, Storage modes; Error Handling_
 
-  - [ ] 5.3 Add IST timestamp helpers
+  - [x] 5.3 Add IST timestamp helpers
     - `IST = timezone(timedelta(hours=5, minutes=30))`. New rows use `datetime.now(IST).isoformat(timespec="milliseconds")`.
     - Read a timestamp with no offset as IST (D6). Group by date with `substr(created_at, 1, 10)`.
     - _Requirements: 5.6, 5.7_
     - _Design: Data Models, Timestamps; Backend: store_
 
-  - [ ] 5.4 Add parameterised read queries
+  - [x] 5.4 Add parameterised read queries
     - `known_customer_names(conn)`, `list_customers(conn)`, `balance_for(conn, customer_id)`, and `dashboard(conn, today)`.
     - Balance is `ROUND(SUM(credit) - SUM(payment), 2)` computed from `transactions`.
     - Use `?` placeholders for every user-provided value.
     - _Requirements: 5.1, 5.6, 5.9, 12.5, 8.9_
     - _Design: Backend: store; Data Models, Existing tables_
 
-  - [ ] 5.5 Add `save_transaction()` and `undo_transaction()`
+  - [x] 5.5 Add `save_transaction()` and `undo_transaction()`
     - Use `BEGIN IMMEDIATE`. Check the idempotency key. Return a replay when the key and the payload hash match. Return 409 when the hash differs (D3).
     - Store the trimmed customer name. Reuse an existing customer whose name matches case-insensitively.
     - Store amounts with `ROUND_HALF_UP` to 2 decimals.
@@ -185,7 +185,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Design: Backend: store; Idempotency state machine; Key Flows, Save with exactly-once semantics; D3, D4_
 
 - [ ] 6. Pure interpreter: `backend/app/interpreter.py`
-  - [ ] 6.1 Add result types and amount extraction (F-01)
+  - [x] 6.1 Add result types and amount extraction (F-01)
     - Define `Draft`, `Clarify`, `BalanceQuery`, `SummaryQuery`, and `RangeError` as frozen dataclasses.
     - Use the amount regex from the design. Use `Decimal`, never `float`.
     - Zero candidates: `Clarify` that asks for an amount. Two or more distinct candidates: `Clarify` that lists them. Amounts outside `(0, 10,000,000]`: `RangeError`. More than two decimals: `Clarify`.
@@ -193,13 +193,13 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
     - _Design: Backend: interpreter, Amount extraction; D7_
 
-  - [ ] 6.2 Add kind classification (F-02)
+  - [x] 6.2 Add kind classification (F-02)
     - Collect the kinds whose keywords appear. If a customer is present, drop `expense`. If no customer is present, drop `credit` and `payment`.
     - One kind: use it. None: `Clarify` with example commands. Two or more: `Clarify` that asks the user to choose.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
     - _Design: Backend: interpreter, Kind classification_
 
-  - [ ] 6.3 Add customer resolution, new-customer extraction, and expense notes (F-03, F-04, F-20)
+  - [x] 6.3 Add customer resolution, new-customer extraction, and expense notes (F-03, F-04, F-20)
     - Match known names as whole words, case-insensitively, sorted by first position. Use the lookbehind and lookahead from the design.
     - `credit` or `payment` with two or more matches: `Clarify` (no draft). One match: that customer. No match: extract a new name (max three words, each passing the Req 9.2 rule), or return `Clarify` asking "Who is this for?".
     - `expense`: note is the text with amount, verbs, and keywords removed, leading prepositions dropped.
@@ -208,12 +208,12 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6, 4.7_
     - _Design: Backend: interpreter, Customer resolution; D10_
 
-  - [ ] 6.4 Add balance and summary routing (F-09, F-10 backend side)
+  - [x] 6.4 Add balance and summary routing (F-09, F-10 backend side)
     - Order: (1) amount plus a classified kind goes to the transaction path (D1). (2) Balance keyword, or "how much does … owe", with no amount: `BalanceQuery` with every known name in first-appearance order. No name: `Clarify` asking for the name. (3) Summary keyword, or "how much" with no name and no amount: `SummaryQuery`. (4) Otherwise `Clarify`.
     - _Requirements: 3.6, 3.7, 5.5, 5.2, 5.3_
     - _Design: Backend: interpreter, Balance and summary routing; D1_
 
-  - [ ] 6.5 Write Property 1 test: amount round trip (required)
+  - [x] 6.5 Write Property 1 test: amount round trip (required)
     - Create `backend/tests/test_interpreter_properties.py`.
     - **Property 1: Amount round trip**. For amounts in [0.01, 10,000,000] with at most 2 decimals, format with Indian grouping, interpret `"<Known> credit <amount>"`, and check the draft amount equals the input.
     - Tag the test with `# Feature: round3-stabilisation-core-feature, Property 1: Amount round trip`. Use `@settings(max_examples=100)`.
@@ -250,72 +250,72 @@ Changes this plan makes beyond the design text. Confirm each one.
     - **Validates: Requirements 4.1, 4.2**
     - _Design: Correctness Properties, Property 7_
 
-  - [ ] 6.12 Write Property 8 test: no fabricated customer names (required)
+  - [x] 6.12 Write Property 8 test: no fabricated customer names (required)
     - **Property 8: No fabricated customer names**. Every customer name on a draft or balance result appears in the command as a whole word, case-insensitively. A draft for `expense` has `customer = None`.
     - Add this to `backend/tests/test_interpreter_properties.py`.
     - **Validates: Requirements 4.4, 4.6, 4.7**
     - _Design: Correctness Properties, Property 8_
 
-- [ ] 7. Security module: `backend/app/security.py`
-  - [ ] 7.1 Add `cors_origins()` and CORS wiring (F-15)
+- [x] 7. Security module: `backend/app/security.py`
+  - [x] 7.1 Add `cors_origins()` and CORS wiring (F-15)
     - Read `CORS_ORIGINS` as a comma-separated list. Default is an empty list (same-origin only).
     - Add the CORS middleware only when the list is not empty, with `allow_credentials=False`.
     - _Requirements: 12.1_
     - _Design: Backend: security_
 
-  - [ ] 7.2 Add `WriteRateLimiter` and `client_ip()`
+  - [x] 7.2 Add `WriteRateLimiter` and `client_ip()`
     - `WriteRateLimiter(limit=60, window_s=60)` with a `threading.Lock`, a `deque` per IP, and an injectable clock. It applies to `POST` and `DELETE` (D5). Return 429 with `Retry-After` when the limit is reached.
     - `client_ip(request)` reads the first `X-Forwarded-For` entry only when `TRUST_PROXY_HEADERS` is true. Default is `auto`, which is true when `VERCEL` is set.
     - _Requirements: 12.2_
     - _Design: Backend: security; Deployment and Configuration, Environment variables; D5_
 
-- [ ] 8. Wire the API: `backend/app/main.py`
-  - [ ] 8.1 Remove import-time schema creation and seeding, and wire the stores and middleware
+- [x] 8. Wire the API: `backend/app/main.py`
+  - [x] 8.1 Remove import-time schema creation and seeding, and wire the stores and middleware
     - Remove the table creation and seed code from import time. Call `ensure_schema` on the first request.
     - Keep the Round 2 paths and response fields for `GET /health`, `/api/customers`, `/api/transactions`, `/api/dashboard`, and `/api/summary`. Use `connect()` in each route.
     - `GET /health` returns `{status, app, storage_mode}`. Register the middleware from `security.py`.
     - _Requirements: 1.4, 5.6, 5.8, 11.2, 11.4, 11.5, 12.1, 12.2_
     - _Design: Backend: HTTP API; Module layout; Backend: store_
 
-  - [ ] 8.2 Add exception handlers (F-11)
+  - [x] 8.2 Add exception handlers (F-11)
     - Pydantic 422 responses: `detail` is one readable string made from each `loc: msg`.
     - Unhandled exceptions: log the traceback on the server. Return 500 with "Something went wrong on the server. Please try again." No file path or SQL text.
     - _Requirements: 9.5, 9.6_
     - _Design: Error Handling; Backend: HTTP API_
 
-  - [ ] 8.3 Implement `POST /api/interpret`
+  - [x] 8.3 Implement `POST /api/interpret`
     - Validate `text` as 2 to 500 characters. Call `interpreter.interpret(text, known_names, today)`.
     - Return `action`: `transaction` (with `kind`, `amount`, `customer`, `customer_is_new`, `note`, `message`, `requires_confirmation: true`, `transcript`, and `current_balance` and `new_balance` for existing customers), `balance` (with `customers: [{name, balance}]` from `store.balance_for`), `summary`, or `clarify` (HTTP 200, D2).
     - `RangeError` returns 422 with the allowed range text.
     - _Requirements: 2.4, 2.5, 2.6, 3.4, 3.5, 3.6, 3.7, 4.5, 5.1, 5.2, 5.3, 5.5, 5.6_
     - _Design: Backend: HTTP API, POST /api/interpret response; Error Handling; D2_
 
-  - [ ] 8.4 Implement `POST /api/transactions` with validation and idempotency (F-07, F-13)
+  - [x] 8.4 Implement `POST /api/transactions` with validation and idempotency (F-07, F-13)
     - Body: `kind` as `Literal["credit", "payment", "expense"]`. `customer` trimmed, 1 to 60 characters, matching the allowed set (D8). `note` up to 200 characters. `expense` with a customer returns 422. `amount` > 0 and <= 10,000,000.
     - `idempotency_key` optional, matching `[A-Za-z0-9-]{8,64}`. When present, call `store.save_transaction`. Return `replayed` in the response.
     - Return 409 with readable text for a key reused with a different payload (D3).
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.7, 9.8, 8.2, 8.3, 8.4, 4.4_
     - _Design: Backend: HTTP API, POST /api/transactions validation; Data Models; Key Flows; D3, D8_
 
-  - [ ] 8.5 Implement `DELETE /api/transactions/{id}` (undo)
+  - [x] 8.5 Implement `DELETE /api/transactions/{id}` (undo)
     - Delete the row and mark the key undone. Return `{deleted_id, customer, balance}`.
     - 404 for an unknown id. 409 with "The 30-second undo window has passed." when the window has closed (D4).
     - _Requirements: 8.7, 8.9, 12.2_
     - _Design: Backend: HTTP API; Error Handling; D4_
 
 - [ ] 9. Ledger property tests: `backend/tests/test_ledger_properties.py`
-  - [ ] 9.1 Write Property 9 test: balance query returns the named set with ledger sums (required)
+  - [x] 9.1 Write Property 9 test: balance query returns the named set with ledger sums (required)
     - Create the file. Generate transactions and a non-empty subset of named customers. The balance result must contain exactly that subset, in first-appearance order, with balances equal to credits minus payments.
     - Tag with `# Feature: round3-stabilisation-core-feature, Property 9: Balance query returns the named set with ledger sums`.
     - **Validates: Requirements 5.2, 5.3, 5.9**
     - _Design: Correctness Properties, Property 9_
 
-  - [ ] 9.2 Write Property 10 test: ledger invariant across save and undo (required)
+  - [x] 9.2 Write Property 10 test: ledger invariant across save and undo (required)
     - Generate sequences of saves (credit, payment, expense) and undos within the window. After each step, every customer's balance equals credits minus payments.
     - **Validates: Requirements 8.9, 5.9**
     - _Design: Correctness Properties, Property 10_
 
-  - [ ] 9.3 Write Property 11 test: repeated saves with one key store one transaction (required)
+  - [x] 9.3 Write Property 11 test: repeated saves with one key store one transaction (required)
     - For any valid request and N >= 1, send N requests with the same key. Exactly one row exists, every response has the same `id`, only the first has `replayed=false`. A different payload with the same key returns 409 and stores nothing.
     - **Validates: Requirements 8.2, 8.3, 8.4**
     - _Design: Correctness Properties, Property 11_
@@ -340,18 +340,18 @@ Changes this plan makes beyond the design text. Confirm each one.
     - **Validates: Requirements 9.5, 9.6**
     - _Design: Correctness Properties, Property 15_
 
-- [ ] 10. API example tests: `backend/tests/test_api_examples.py`
-  - [ ] 10.1 Write the Req 14.3 edge-case examples (required)
+- [x] 10. API example tests: `backend/tests/test_api_examples.py`
+  - [x] 10.1 Write the Req 14.3 edge-case examples (required)
     - Cover: empty text, text over 500 characters, missing amounts, a transaction naming two customers, a balance query naming two customers, invalid kinds, names over 60 characters, notes over 200 characters, and `expense` with a customer.
     - _Requirements: 14.3, 2.5, 4.3, 5.2, 9.1, 9.2, 9.3, 9.4_
     - _Design: Testing Strategy, tests/test_api_examples.py_
 
-  - [ ]* 10.2 Write route, status-code, and rate-limit examples
+  - [x]* 10.2 Write route, status-code, and rate-limit examples
     - Route examples for each endpoint. Examples for 404 on undo, 409 on undo after the window, 409 on a different payload with the same key, 422 messages, `/health` storage mode, the CORS default, and the rate limiter boundary (60 allowed, 61st rejected with 429, reset after 60 seconds with the injected clock).
     - _Requirements: 1.4, 8.7, 9.5, 11.2, 12.1, 12.2_
     - _Design: Testing Strategy, tests/test_api_examples.py; Error Handling_
 
-- [ ] 11. Checkpoint: Ensure all backend tests pass, ask the user if questions arise.
+- [x] 11. Checkpoint: Ensure all backend tests pass, ask the user if questions arise.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.7_
 

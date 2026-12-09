@@ -1,8 +1,9 @@
 """Shared pytest setup.
 
-DATABASE_PATH must point at a temporary file before ``app.main`` is imported,
-because ``app.main`` creates its database at import time. The real
-``backend/data/`` folder is never opened by the test suite.
+DATABASE_PATH is set to a temporary file before any test imports the app. Each
+test gets its own database file and its own rate limiter, so writes from one
+test never count against another. The real ``backend/data/`` folder is never
+opened by the test suite.
 """
 
 import os
@@ -23,10 +24,10 @@ os.environ.pop("VERCEL", None)
 
 @pytest.fixture(scope="session", autouse=True)
 def _never_touch_real_data_folder():
-    from app import main
+    from app import store
 
     real_data = (BACKEND_DIR / "data").resolve()
-    assert Path(main.DB_PATH).resolve().parent != real_data, (
+    assert Path(store.resolve_db_path()).resolve().parent != real_data, (
         "Tests must not open backend/data/"
     )
     yield
@@ -34,12 +35,15 @@ def _never_touch_real_data_folder():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    """A TestClient backed by a fresh, seeded database file per test."""
+    """A TestClient backed by a fresh database file and a fresh rate limiter."""
     from fastapi.testclient import TestClient
 
     from app import main
+    from app.security import WriteRateLimiter
 
-    monkeypatch.setattr(main, "DB_PATH", str(tmp_path / "test.db"))
-    main.init_db()
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
+    monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    main.app.state.rate_limiter = WriteRateLimiter()
     with TestClient(main.app) as test_client:
         yield test_client
