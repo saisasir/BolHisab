@@ -562,7 +562,7 @@ Changes this plan makes beyond the design text. Confirm each one.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.7_
 
-- [ ] 20. Write the final report and publish the branch
+- [x] 20. Write the final report and publish the branch
   - [x] 20.1 Write `ROUND3_REPORT.md` at the repository root
     - Describe the verified architecture, including the absence of an LLM and the Web Speech API use (Req 15.1).
     - List every finding F-01 to F-22 with its ID, priority, status (fixed, deferred, or accepted), and the commit or file (Req 15.2).
@@ -581,7 +581,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 1.2, 15.4_
     - _Design: Delivery Plan, commit 6_
 
-  - [ ] 20.3 Push only the `round3-stabilisation` branch after the user confirms
+  - [x] 20.3 Push only the `round3-stabilisation` branch after the user confirms
     - Run `git push -u origin round3-stabilisation`. Do not push `main`. Do not force-push.
     - Ask the user for confirmation before running this step.
     - _Requirements: 1.1, 1.3_
