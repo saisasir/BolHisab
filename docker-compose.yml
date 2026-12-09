@@ -1,12 +1,15 @@
 services:
   backend:
     build: ./backend
-    ports:
-      - "8000:8000"
+    # Only nginx reaches the API. Visitors cannot send requests straight to port 8000,
+    # so a forged X-Forwarded-For header cannot bypass the rate limit.
+    expose:
+      - "8000"
     volumes:
       - bolhisab_data:/app/data
     environment:
       - DATABASE_PATH=/app/data/bolhisab.db
+      - TRUST_PROXY_HEADERS=true
   frontend:
     build: ./frontend
     ports:

@@ -355,14 +355,14 @@ Changes this plan makes beyond the design text. Confirm each one.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.7_
 
-- [ ] 12. Commit backend work
+- [x] 12. Commit backend work
   - Stage `backend/app/` and `backend/tests/`, and the backend config files from task 2.
   - Commit on `round3-stabilisation`.
   - _Requirements: 1.2_
   - _Design: Delivery Plan, commit 3_
 
-- [ ] 13. Frontend data layer and P1 fixes
-  - [ ] 13.1 Create `frontend/src/api.js`
+- [x] 13. Frontend data layer and P1 fixes
+  - [x] 13.1 Create `frontend/src/api.js`
     - `requestJson(url, opts, {timeoutMs: 10000, retryGet})` uses `AbortController`. It reads the body as text, then parses JSON. A parse failure returns "Server error. Please try again.", never the parser text.
     - Retry a GET once after a `network` or `timeout` error. Never retry a save.
     - Add parsers for dashboard, customers, transactions, interpret, and save results. A wrong shape throws `ApiError` with `kind: "shape"`.
@@ -370,66 +370,66 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 10.2, 10.3, 10.4, 10.8, 10.1, 9.5_
     - _Design: Requests (api.js); Error Handling_
 
-  - [ ] 13.2 Create `frontend/src/ErrorBoundary.jsx`
+  - [x] 13.2 Create `frontend/src/ErrorBoundary.jsx`
     - Show a short message and a reload control when a render error happens.
     - _Requirements: 10.1_
     - _Design: Module layout; Rendering safety_
 
-  - [ ] 13.3 Fix `load()` in `frontend/src/App.jsx` (F-05, F-06)
+  - [x] 13.3 Fix `load()` in `frontend/src/App.jsx` (F-05, F-06)
     - Check `response.ok` and the body shape before setting state. Keep the last valid data when a request fails.
     - Status indicator: "Ledger synced" only when dashboard, customers, and transactions all pass. Otherwise "Offline – data may be out of date" in the warning style.
     - _Requirements: 10.1, 10.5, 10.6_
     - _Design: Status indicator and storage notice_
 
-  - [ ] 13.4 Wrap the app in `ErrorBoundary` and add retry controls in `frontend/src/App.jsx`
+  - [x] 13.4 Wrap the app in `ErrorBoundary` and add retry controls in `frontend/src/App.jsx`
     - Show an error message with a retry control for each failed load.
     - _Requirements: 10.1_
     - _Design: Rendering safety; Requests (api.js)_
 
-  - [ ] 13.5 Write `frontend/src/__tests__/api.test.js` (required)
+  - [x] 13.5 Write `frontend/src/__tests__/api.test.js` (required)
     - Cover: timeout at 10 seconds with fake timers, one GET retry, no save retry, non-JSON body, wrong shape, and HTTP 429 and 5xx messages.
     - _Requirements: 14.5, 10.2, 10.3, 10.4, 10.8_
     - _Design: Testing Strategy, Frontend_
 
-  - [ ] 13.6 Write `frontend/src/__tests__/api-failures.test.jsx` (required)
+  - [x] 13.6 Write `frontend/src/__tests__/api-failures.test.jsx` (required)
     - Cover: a 500 with a `detail` string, a 502 with HTML, a body of the wrong shape, and a network error. Each shows a message, keeps the last valid data, and does not blank the page.
     - _Requirements: 14.5, 10.1, 10.8, 10.5, 10.6_
     - _Design: Testing Strategy, Frontend: API failure rendering_
 
 - [ ] 14. Voice-to-ledger core modules
-  - [ ] 14.1 Create `frontend/src/reviewMachine.js` reducer
+  - [x] 14.1 Create `frontend/src/reviewMachine.js` reducer
     - States: Idle, Interpreting, Reviewing, Saving, Saved. Events: SUBMIT, VOICE_FINAL, INTERPRET_OK, INTERPRET_ERR, EDIT, CANCEL, CONFIRM, SAVE_OK, SAVE_ERR, UNDO_OK, and window expiry.
     - Ignore SUBMIT, CONFIRM, and CANCEL in Interpreting and Saving. Ignore EDIT in Saving.
     - Store `draft.idempotencyKey`. Create it when a draft arrives. Replace it only when a field is edited or the server returns 409 or 422.
     - _Requirements: 6.2, 6.8, 6.9, 8.1, 8.8, 10.7, 7.5_
     - _Design: Frontend Design, Review flow state machine_
 
-  - [ ] 14.2 Add `validateDraftEdit` to `frontend/src/reviewMachine.js`
+  - [x] 14.2 Add `validateDraftEdit` to `frontend/src/reviewMachine.js`
     - Amount text must match `^\d+(\.\d{1,2})?$`, be greater than 0, and be at most 10,000,000.
     - `credit` and `payment` need a non-empty trimmed customer.
     - Return `{amount, errors, canConfirm}`.
     - _Requirements: 7.3, 7.4_
     - _Design: Validation (validateDraftEdit)_
 
-  - [ ] 14.3 Create `frontend/src/voice.js`
+  - [x] 14.3 Create `frontend/src/voice.js`
     - `createVoiceSession(onEvent)` returns `start()`, `stop()`, and a numeric `token`. Every callback checks the token. `stop()` calls `abort()` and drops results from the old token.
     - Map `no-speech` and an empty final transcript to "I didn't catch that". Map `not-allowed` and `service-not-allowed` to microphone instructions. Map `network` to the internet message.
     - Set `lang = "en-IN"`, `interimResults = true`, `continuous = false`.
     - _Requirements: 6.1, 6.4, 6.5, 6.6, 6.9_
     - _Design: Voice (voice.js)_
 
-  - [ ] 14.4 Create `frontend/src/speech.js`
+  - [x] 14.4 Create `frontend/src/speech.js`
     - `spokenRupees(amount)` rounds to paise with `Math.round(amount * 100)`. It says "N rupees" when paise are zero, and "N rupees and P paise" otherwise.
     - Add a `speak` wrapper that respects the mute setting.
     - _Requirements: 5.10_
     - _Design: Speech (speech.js)_
 
-  - [ ] 14.5 Write `frontend/src/__tests__/reviewMachine.test.js` (required)
+  - [x] 14.5 Write `frontend/src/__tests__/reviewMachine.test.js` (required)
     - Cover: each state transition, ignored events in Interpreting and Saving, cancel message "Cancelled. No changes were made.", and the validation examples for amounts `""`, `"abc"`, `"0"`, `"10000001"`, `"12.345"`, and an empty customer for credit.
     - _Requirements: 14.5, 7.3, 7.4, 7.5, 6.9, 8.1_
     - _Design: Testing Strategy, Frontend: review card validation_
 
-  - [ ] 14.6 Write `frontend/src/__tests__/voice.test.js` (required)
+  - [x] 14.6 Write `frontend/src/__tests__/voice.test.js` (required)
     - Use a mock `SpeechRecognition`. Cover: `no-speech`, `not-allowed`, `service-not-allowed`, `network`, a missing `SpeechRecognition` interface, and stop discarding late results.
     - _Requirements: 14.5, 6.4, 6.5, 6.6, 6.7, 6.9_
     - _Design: Testing Strategy, Frontend: voice error states_
@@ -446,15 +446,15 @@ Changes this plan makes beyond the design text. Confirm each one.
     - **Validates: Requirements 5.10**
     - _Design: Correctness Properties, Property 16; A6_
 
-- [ ] 15. Voice-to-ledger UI in `frontend/src/App.jsx`
-  - [ ] 15.1 Add the voice input panel
+- [x] 15. Voice-to-ledger UI in `frontend/src/App.jsx`
+  - [x] 15.1 Add the voice input panel
     - Mic shows a listening state. Interim text appears in the command box. A final transcript goes into the command box and is sent to `/api/interpret`.
     - When the browser has no `SpeechRecognition`, disable the mic and show the required label.
     - Show "I didn't catch that" with a retry control for an empty transcript. Keep the command box editable.
     - _Requirements: 6.1, 6.2, 6.4, 6.7, 10.7_
     - _Design: Voice (voice.js); Review flow state machine_
 
-  - [ ] 15.2 Add the review card with editable fields
+  - [x] 15.2 Add the review card with editable fields
     - Show "You said" with the transcript. Show editable kind, amount, customer (credit and payment only), and note.
     - Show the "New customer" label for new customers. Label the column "CUSTOMER" for credit and payment, and "TYPE" for expense.
     - Show the projected balance as of the last refresh (`GET /api/customers`).
@@ -462,7 +462,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 6.3, 4.5, 7.1, 7.2, 7.3, 7.4, 7.6_
     - _Design: Projected balance; Validation (validateDraftEdit)_
 
-  - [ ] 15.3 Add confirm, save, and cancel
+  - [x] 15.3 Add confirm, save, and cancel
     - Confirm disables the confirm and command submit controls, then sends one save with the idempotency key. Do not auto-retry.
     - On success, clear the draft, refresh dashboard, customers, and transactions, and speak the result with the new balance.
     - On failure, keep the draft, show the reason, and re-enable confirm.
@@ -471,14 +471,14 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 8.1, 8.2, 8.5, 8.8, 10.4, 10.7, 7.5_
     - _Design: Key Flows, Save with exactly-once semantics; Review flow state machine_
 
-  - [ ] 15.4 Add balance and summary results, and IST time display
+  - [x] 15.4 Add balance and summary results, and IST time display
     - For a balance result, show and speak each customer's name and balance.
     - For a summary, show today's collections, credit, expenses, and outstanding total.
     - Show transaction times in `Asia/Kolkata` with `Intl.DateTimeFormat`.
     - _Requirements: 5.4, 5.8, 5.10_
     - _Design: Speech (speech.js); Key Flows_
 
-  - [ ] 15.5 Add the undo control, empty states, storage notice, and safe rendering
+  - [x] 15.5 Add the undo control, empty states, storage notice, and safe rendering
     - Show the undo control for 30 seconds after a save. Restore the displayed balance after undo.
     - Empty state with an example voice command when there are no customers or transactions.
     - Show "Demo data may reset. This deployment keeps the ledger in temporary storage." when `/health` reports `ephemeral`.
@@ -486,29 +486,29 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 8.6, 8.7, 10.9, 11.3, 12.4_
     - _Design: Status indicator and storage notice; Rendering safety_
 
-  - [ ] 15.6 Write `frontend/src/__tests__/App.flow.test.jsx` (required)
+  - [x] 15.6 Write `frontend/src/__tests__/App.flow.test.jsx` (required)
     - Cover: two fast confirm clicks send one `POST /api/transactions`, the confirm button is disabled while saving, the undo control appears and then disappears after 30 seconds (fake timers), review validation in the UI, and voice error states in the UI.
     - _Requirements: 14.5, 8.1, 8.6, 6.4, 7.3_
     - _Design: Testing Strategy, Frontend: duplicate-confirm prevention and undo control_
 
-- [ ] 16. Deployment and configuration
-  - [ ] 16.1 Update `frontend/Dockerfile`
+- [x] 16. Deployment and configuration
+  - [x] 16.1 Update `frontend/Dockerfile`
     - Replace `npm install` with `npm ci`, so the build uses the lockfile.
     - _Requirements: 13.2_
     - _Design: Deployment and Configuration, Dependencies_
 
-  - [ ] 16.2 Update `frontend/nginx.conf`
+  - [x] 16.2 Update `frontend/nginx.conf`
     - Add `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` to the `/api/` and `/health` locations.
     - _Requirements: 12.2_
     - _Design: Deployment and Configuration, Environment variables_
 
-  - [ ] 16.3 Update `docker-compose.yml`
+  - [x] 16.3 Update `docker-compose.yml`
     - Set `DATABASE_PATH=/app/data/bolhisab.db` and `TRUST_PROXY_HEADERS=true` on the backend.
     - Change the backend `ports` entry to `expose: ["8000"]`, so visitors reach the API only through nginx.
     - _Requirements: 11.1, 11.4, 12.2_
     - _Design: Deployment and Configuration, Environment variables_
 
-  - [ ] 16.4 Create `.env.example`
+  - [x] 16.4 Create `.env.example`
     - List every variable with its default: `DATABASE_PATH`, `CORS_ORIGINS`, `TRUST_PROXY_HEADERS`, and `VERCEL` (set by Vercel at runtime, with a note).
     - _Requirements: 11.6, 12.3_
     - _Design: Deployment and Configuration, Environment variables_

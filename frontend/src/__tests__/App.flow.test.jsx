@@ -1,0 +1,318 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor, fireEvent, act, cleanup } from "@testing-library/react";
+import App from "../App.jsx";
+
+const DASHBOARD = { total_outstanding: 750, collected_today: 0, credit_today: 0, expenses_today: 0 };
+const CUSTOMERS = [{ id: 1, name: "Ramesh", phone: "", balance: 750 }];
+const INTERPRET_CREDIT = {
+  action: "transaction",
+  kind: "credit",
+  amount: 500,
+  customer: "Ramesh",
+  customer_is_new: false,
+  note: "Items sold on credit",
+  message: "Add ₹500.00 credit to Ramesh's account.",
+  requires_confirmation: true,
+  transcript: "Ramesh credit 500",
+  current_balance: 750,
+  new_balance: 1250,
+};
+const SAVE_RESULT = {
+  id: 9,
+  kind: "credit",
+  amount: 500,
+  customer: "Ramesh",
+  balance: 1250,
+  message: "Transaction saved successfully.",
+  created_at: "2026-12-09T10:00:00.000+05:30",
+  replayed: false,
+};
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+// Installs a fetch mock. `overrides` maps "METHOD /path" to a handler returning a Response.
+function installFetch(overrides = {}) {
+  const calls = [];
+  const defaults = {
+    "GET /api/dashboard": () => json(DASHBOARD),
+    "GET /api/customers": () => json(CUSTOMERS),
+    "GET /api/transactions": () => json([]),
+    "GET /health": () => json({ status: "ok", app: "BolHisab", storage_mode: "persistent" }),
+    "POST /api/interpret": () => json(INTERPRET_CREDIT),
+    "POST /api/transactions": () => json(SAVE_RESULT),
+  };
+  globalThis.fetch = vi.fn(async (url, init = {}) => {
+    const path = String(url).split("?")[0];
+    const method = (init.method || "GET").toUpperCase();
+    const key = `${method} ${path}`;
+    calls.push({ key, body: init.body ? JSON.parse(init.body) : null });
+    const handler = overrides[key] || defaults[key];
+    if (!handler) return json({ detail: "not found" }, 404);
+    return handler(init);
+  });
+  return calls;
+}
+
+function countCalls(calls, key) {
+  return calls.filter((c) => c.key === key).length;
+}
+
+async function speakCommand(text) {
+  fireEvent.change(screen.getByLabelText("Command"), { target: { value: text } });
+  fireEvent.click(screen.getByRole("button", { name: /Process command/ }));
+}
+
+async function waitForSynced() {
+  await waitFor(() => expect(screen.getByText("Ledger synced")).toBeTruthy());
+}
+
+// A recogniser that the tests can drive.
+class MockRecognition {
+  static instances = [];
+  constructor() {
+    this.lang = "";
+    this.interimResults = false;
+    this.continuous = true;
+    this.onresult = null;
+    this.onerror = null;
+    this.onend = null;
+    MockRecognition.instances.push(this);
+  }
+  start() {}
+  abort() {}
+  stop() {}
+}
+
+beforeEach(() => {
+  MockRecognition.instances = [];
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  delete globalThis.SpeechRecognition;
+  delete globalThis.webkitSpeechRecognition;
+});
+
+describe("confirm and save", () => {
+  it("two fast confirm clicks send one POST /api/transactions", async () => {
+    const calls = installFetch();
+    render(<App />);
+    await waitForSynced();
+
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+
+    const confirm = screen.getByRole("button", { name: /Confirm & save/ });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(screen.getByText(/account is updated/)).toBeTruthy());
+    expect(countCalls(calls, "POST /api/transactions")).toBe(1);
+  });
+
+  it("disables confirm and shows Saving while the save is in flight", async () => {
+    let resolveSave;
+    installFetch({
+      "POST /api/transactions": () =>
+        new Promise((resolve) => {
+          resolveSave = () => resolve(json(SAVE_RESULT));
+        }),
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & save/ }));
+    await waitFor(() => screen.getByRole("button", { name: /Saving/ }));
+    expect(screen.getByRole("button", { name: /Saving/ }).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /Process command/ }).disabled).toBe(true);
+
+    await act(async () => {
+      resolveSave();
+    });
+    await waitFor(() => expect(screen.getByText(/account is updated/)).toBeTruthy());
+  });
+
+  it("keeps the draft and re-enables confirm when the save fails with a server error", async () => {
+    installFetch({
+      "POST /api/transactions": () => json({ detail: "database is locked" }, 500),
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & save/ }));
+    await waitFor(() => expect(screen.getByText("Server error. Please try again.")).toBeTruthy());
+    expect(screen.getByRole("button", { name: /Confirm & save/ }).disabled).toBe(false);
+    expect(screen.getByText("Review before saving")).toBeTruthy();
+    expect(screen.queryByText("database is locked")).toBeNull();
+  });
+
+  it("cancel discards the draft and shows the exact message", async () => {
+    installFetch();
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Cancel/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Cancel/ }));
+    await waitFor(() => expect(screen.getByText("Cancelled. No changes were made.")).toBeTruthy());
+    expect(screen.queryByRole("button", { name: /Confirm & save/ })).toBeNull();
+  });
+});
+
+describe("undo control", () => {
+  it("appears after a save and disappears after 30 seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    installFetch();
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & save/ }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /Undo/ })).toBeTruthy());
+
+    // Flush effects first, so the countdown interval exists before the clock moves.
+    await act(async () => {});
+    await act(async () => {
+      vi.advanceTimersByTime(31000);
+    });
+    expect(screen.queryByRole("button", { name: /Undo/ })).toBeNull();
+  });
+});
+
+describe("review validation in the UI", () => {
+  it("shows inline messages for a bad amount and a missing customer, and disables confirm", async () => {
+    installFetch();
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+
+    fireEvent.change(screen.getByDisplayValue("500.00"), { target: { value: "0" } });
+    expect(screen.getByText("The amount must be more than 0.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Confirm & save/ }).disabled).toBe(true);
+
+    fireEvent.change(screen.getByDisplayValue("0"), { target: { value: "abc" } });
+    expect(screen.getByText(/Enter an amount with up to 2 decimals/)).toBeTruthy();
+
+    fireEvent.change(screen.getByDisplayValue("abc"), { target: { value: "100" } });
+    fireEvent.change(screen.getByDisplayValue("Ramesh"), { target: { value: "  " } });
+    expect(screen.getByText("Choose or type a customer name.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Confirm & save/ }).disabled).toBe(true);
+  });
+
+  it("labels the second column TYPE for expenses", async () => {
+    installFetch({
+      "POST /api/interpret": () =>
+        json({
+          action: "transaction",
+          kind: "expense",
+          amount: 250,
+          customer: null,
+          customer_is_new: false,
+          note: "vegetables",
+          message: "Record a business expense of ₹250.00.",
+          requires_confirmation: true,
+          transcript: "Record 250 expense for vegetables",
+        }),
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Record 250 expense for vegetables");
+    await waitFor(() => screen.getByText("TYPE"));
+    expect(screen.queryByText("CUSTOMER")).toBeNull();
+  });
+});
+
+describe("voice states in the UI", () => {
+  it("disables the mic and shows the required label when SpeechRecognition is missing", async () => {
+    installFetch();
+    render(<App />);
+    await waitForSynced();
+    const mic = screen.getByRole("button", { name: "Voice unavailable" });
+    expect(mic.disabled).toBe(true);
+    expect(screen.getByText(/Typing or Wispr Flow dictation into the command box works/)).toBeTruthy();
+  });
+
+  it("shows the microphone instructions for not-allowed", async () => {
+    installFetch();
+    globalThis.SpeechRecognition = MockRecognition;
+    render(<App />);
+    await waitForSynced();
+    fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+    const recognition = MockRecognition.instances[0];
+    await act(async () => {
+      recognition.onerror({ error: "not-allowed" });
+    });
+    expect(screen.getByText(/Microphone access is blocked/)).toBeTruthy();
+  });
+
+  it("shows 'I didn't catch that' with a retry control for no-speech", async () => {
+    installFetch();
+    globalThis.SpeechRecognition = MockRecognition;
+    render(<App />);
+    await waitForSynced();
+    fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+    await act(async () => {
+      MockRecognition.instances[0].onerror({ error: "no-speech" });
+    });
+    expect(screen.getByText(/I didn't catch that/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.getByLabelText("Command").disabled).toBe(false);
+  });
+
+  it("an empty final transcript shows 'I didn't catch that'", async () => {
+    installFetch();
+    globalThis.SpeechRecognition = MockRecognition;
+    render(<App />);
+    await waitForSynced();
+    fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+    const recognition = MockRecognition.instances[0];
+    await act(async () => {
+      recognition.onresult({ resultIndex: 0, results: [{ 0: { transcript: "" }, isFinal: true }] });
+      recognition.onend();
+    });
+    expect(screen.getByText(/I didn't catch that/)).toBeTruthy();
+  });
+
+  it("a final transcript is sent to interpret and shown in the review card", async () => {
+    const calls = installFetch();
+    globalThis.SpeechRecognition = MockRecognition;
+    render(<App />);
+    await waitForSynced();
+    fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+    const recognition = MockRecognition.instances[0];
+    await act(async () => {
+      recognition.onresult({ resultIndex: 0, results: [{ 0: { transcript: "Ramesh credit 500" }, isFinal: true }] });
+    });
+    await waitFor(() => expect(screen.getByText(/You said/)).toBeTruthy());
+    expect(countCalls(calls, "POST /api/interpret")).toBe(1);
+  });
+});
+
+describe("storage notice", () => {
+  it("shows the temporary-storage notice when /health reports ephemeral", async () => {
+    installFetch({
+      "GET /health": () => json({ status: "ok", app: "BolHisab", storage_mode: "ephemeral" }),
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Demo data may reset/)).toBeTruthy());
+  });
+
+  it("does not show the notice when storage is persistent", async () => {
+    installFetch();
+    render(<App />);
+    await waitForSynced();
+    expect(screen.queryByText(/Demo data may reset/)).toBeNull();
+  });
+});
