@@ -8,3 +8,8 @@ __pycache__/
 .vercel/
 
 .vercel
+.venv/
+.pytest_cache/
+playwright-report/
+test-results/
+coverage/

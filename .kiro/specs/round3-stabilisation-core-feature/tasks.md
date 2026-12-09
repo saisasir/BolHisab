@@ -53,39 +53,40 @@ Changes this plan makes beyond the design text. Confirm each one.
 
 ## Tasks
 
-- [ ] 1. Create the Round 3 branch and commit the spec
-  - [ ] 1.1 Create `round3-stabilisation` from commit `05f83ad`
+- [x] 1. Create the Round 3 branch and commit the spec
+  - [x] 1.1 Create `round3-stabilisation` from commit `05f83ad`
     - Run `git switch -c round3-stabilisation 05f83ad` from the workspace root. Do not switch `main`.
     - Confirm `main` and `origin/main` still point to `05f83ad`.
     - Do not commit `thumbnail.jpg` or other untracked files that are not part of this spec.
     - _Requirements: 1.1, 1.3_
     - _Design: Delivery Plan, steps 1 and 2_
 
-  - [ ] 1.2 Commit the spec folder on the new branch
+  - [x] 1.2 Commit the spec folder on the new branch
     - Stage only `.kiro/specs/round3-stabilisation-core-feature/`.
     - Commit with a message that names the spec.
     - _Requirements: 1.2_
     - _Design: Delivery Plan, commit 1_
 
-- [ ] 2. Add test, lint, type check, and build tooling
-  - [ ] 2.1 Create `backend/requirements-dev.txt`
+- [x] 2. Add test, lint, type check, and build tooling
+  - [x] 2.1 Create `backend/requirements-dev.txt`
     - Add `-r requirements.txt`, `pytest`, `hypothesis`, `httpx`, `ruff`, and `mypy`, each with a pinned version.
     - Confirm `backend/requirements.txt` and the root `requirements.txt` list the same runtime dependencies. Make no change to runtime files.
     - _Requirements: 13.5, 13.6_
     - _Design: Deployment and Configuration, Dependencies; A1_
 
-  - [ ] 2.2 Create `backend/pytest.ini`
+  - [x] 2.2 Create `backend/pytest.ini`
     - Set `testpaths = tests` and register the `hypothesis` settings profile name used in later tasks.
     - _Requirements: 14.4_
     - _Design: Testing Strategy, Backend: pytest and Hypothesis_
 
-  - [ ] 2.3 Create `backend/ruff.toml` and `backend/mypy.ini`
+  - [x] 2.3 Create `backend/ruff.toml` and `backend/mypy.ini`
     - `ruff.toml`: enable the default rules plus import sorting. Set `target-version` to the Python version in the Dockerfile.
     - `mypy.ini`: check `app/`. Set `ignore_missing_imports = True` for third-party packages that ship no stubs. Set `disallow_untyped_defs = True` for `app/interpreter.py` and `app/store.py`.
     - _Requirements: 14.6_
     - _Design: Testing Strategy, Lint commands; A1_
 
-  - [ ] 2.4 Pin frontend dependencies and add dev dependencies in `frontend/package.json`
+  - [x] 2.4 Pin frontend dependencies and add dev dependencies in `frontend/package.json`
+    - Status: done. Frontend tooling must run on Node 22 (`engines` requires 20.19+). The machine default is Node 20.9.0, so run `nvm use 22` before `npm` commands. `npm run build` passes on Node 22.24.0. The lockfile was regenerated under Node 22 to fix an npm optional-dependency bug that dropped the Windows rolldown binding.
     - Replace every `latest` with an exact version. Keep `lucide-react` as it is.
     - Add `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, `eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `globals`, `fast-check`, and `@playwright/test` under `devDependencies`.
     - Add scripts: `build` (`vite build`), `test` (`vitest run`, not watch mode), `lint` (`eslint .`), and `e2e` (`playwright test`).
@@ -93,27 +94,27 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 13.1, 13.2, 13.6_
     - _Design: Deployment and Configuration, Dependencies; Testing Strategy, Frontend; A2_
 
-  - [ ] 2.5 Create `frontend/vite.config.js`
+  - [x] 2.5 Create `frontend/vite.config.js`
     - Enable `@vitejs/plugin-react`. Set the Vitest environment to `jsdom`.
     - Proxy `/api` and `/health` to `http://localhost:8000` for the dev server.
     - _Requirements: 13.3_
     - _Design: Vite config_
 
-  - [ ] 2.6 Create `frontend/eslint.config.js`
+  - [x] 2.6 Create `frontend/eslint.config.js`
     - Use the flat config with `@eslint/js`, `globals`, and `eslint-plugin-react-hooks`.
     - Apply it to `src/` and `e2e/`.
     - _Requirements: 14.6_
     - _Design: Testing Strategy, Lint commands_
 
-- [ ] 3. Write regression tests before the fixes
-  - [ ] 3.1 Create `backend/tests/conftest.py`
+- [x] 3. Write regression tests before the fixes
+  - [x] 3.1 Create `backend/tests/conftest.py`
     - Set `DATABASE_PATH` to a file under pytest's `tmp_path` before `app.main` is imported.
     - Provide a `client` fixture that uses FastAPI's `TestClient`, and a fixture that resets the database file per test.
     - Assert in a session fixture that `backend/data/` is not opened.
     - _Requirements: 14.4_
     - _Design: Testing Strategy, Test isolation_
 
-  - [ ] 3.2 Create `backend/tests/test_regressions.py` for F-01 to F-04
+  - [x] 3.2 Create `backend/tests/test_regressions.py` for F-01 to F-04
     - F-01: `POST /api/interpret` with `Ramesh credit 1,500` must return an amount of `1500`.
     - F-02: `Ramesh bought 500 on credit` must return a `credit` draft for Ramesh, not an expense.
     - F-03: create `Mohan` with `POST /api/transactions`, then `Mohan credit 300` must match Mohan.
@@ -122,20 +123,20 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 14.1, 2.1, 3.1, 4.1, 4.3_
     - _Design: Testing Strategy, tests/test_regressions.py; Correctness Properties (regression scope)_
 
-  - [ ] 3.3 Create `backend/tests/test_regressions_save.py` for F-07 and F-08
+  - [x] 3.3 Create `backend/tests/test_regressions_save.py` for F-07 and F-08
     - F-07: send the same valid `POST /api/transactions` body twice. The test expects one stored row. It fails on `05f83ad`.
     - F-08: with `DATABASE_PATH` under `/tmp` and `VERCEL=1`, `GET /health` must report `storage_mode: "ephemeral"`. It fails on `05f83ad`.
     - _Requirements: 14.1, 8.4, 11.1, 11.2_
     - _Design: Error Handling; Deployment and Configuration, Storage modes_
 
-  - [ ] 3.4 Create `frontend/src/__tests__/regressions.test.jsx` for F-05 and F-06
+  - [x] 3.4 Create `frontend/src/__tests__/regressions.test.jsx` for F-05 and F-06
     - F-05: mock `/api/customers` to return a non-array object. The app must not crash to a blank screen.
     - F-06: mock `/api/dashboard` to return HTTP 500. The top bar must not show "Ledger synced".
     - Render `App` with `fetch` mocked. The tests fail on `05f83ad`.
     - _Requirements: 14.1, 10.1, 10.5, 10.6_
     - _Design: Status indicator and storage notice; A3_
 
-  - [ ] 3.5 Run the regression tests against `05f83ad` and record the result
+  - [x] 3.5 Run the regression tests against `05f83ad` and record the result
     - Create a git worktree at `%TEMP%\bolhisab-r2` from `05f83ad`. Copy the three regression test files, `frontend/vite.config.js`, and `frontend/eslint.config.js` into it. Install the frontend dependencies there from the pinned `package.json`.
     - Run `python -m pytest tests/test_regressions.py tests/test_regressions_save.py` and `npm run test -- regressions` in the worktree.
     - Write each test name with its pass or fail result to `.kiro/specs/round3-stabilisation-core-feature/regression-baseline.md`. The expected result is that every test fails.
@@ -143,7 +144,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Requirements: 14.1_
     - _Design: Delivery Plan, step 4_
 
-- [ ] 4. Commit tooling and regression tests
+- [x] 4. Commit tooling and regression tests
   - Stage the files from tasks 2.1 to 2.6, 3.1 to 3.5 (except the worktree, which is outside the repository).
   - Commit on `round3-stabilisation`. Run `git worktree remove` only in task 20.2.
   - _Requirements: 1.2_
