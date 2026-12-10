@@ -12,7 +12,18 @@ export const STATUS = Object.freeze({
 export const UNDO_WINDOW_MS = 30000;
 export const CANCEL_MESSAGE = "Cancelled. No changes were made.";
 export const NOT_HEARD_MESSAGE = "I didn't catch that.";
-const EDITABLE_FIELDS = ["kind", "amountText", "customer", "note"];
+const EDITABLE_FIELDS = [
+  "kind",
+  "amountText",
+  "customer",
+  "note",
+  "customerId",
+  "householdId",
+  "purchasedByCustomerId",
+  "purchasedByName",
+  "paidByCustomerId",
+  "paidByName",
+];
 
 const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 const MAX_AMOUNT = 10000000;
@@ -72,6 +83,13 @@ function draftFromResult(result, key, transcript) {
     kind: result.kind,
     amountText: Number(result.amount).toFixed(2),
     customer: result.customer ?? "",
+    customerId: result.customer_id ?? null,
+    householdId: result.household_id ?? null,
+    householdName: result.household_name ?? null,
+    purchasedByCustomerId: result.purchased_by_customer_id ?? null,
+    purchasedByName: result.purchased_by_name ?? null,
+    paidByCustomerId: result.paid_by_customer_id ?? null,
+    paidByName: result.paid_by_name ?? null,
     customerIsNew: Boolean(result.customer_is_new),
     note: result.note ?? "",
     transcript,

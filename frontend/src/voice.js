@@ -1,6 +1,9 @@
-// Voice input on top of the browser SpeechRecognition API. Each session has a token.
-// Callbacks from an older or stopped session are dropped, so late results cannot
-// reach the command box.
+// Modular voice input transport:
+// 1. Browser Web Speech API with configurable locale or auto mode.
+// 2. MediaRecorder audio capture hook for future server-side transcription (Phase 7).
+// 3. Manual text fallback always remains enabled in the UI.
+
+import { LOCALE_CODES, resolveSupportedLocale } from "./i18n/locales";
 
 export const VOICE_MESSAGES = Object.freeze({
   noSpeech: "I didn't catch that. Tap the mic to try again, or type your command below.",
@@ -12,7 +15,6 @@ export const VOICE_MESSAGES = Object.freeze({
   other: "Voice recognition stopped. Try again, or type your command below.",
 });
 
-/** Map a SpeechRecognition error code to a kind and a user message. Returns null for aborts. */
 export function mapVoiceError(code) {
   switch (code) {
     case "no-speech":
@@ -33,14 +35,28 @@ export function getRecognitionConstructor(scope = globalThis) {
   return scope.SpeechRecognition || scope.webkitSpeechRecognition || null;
 }
 
+export function resolveRecognitionLocale(configuredLang = "en-IN", scope = globalThis) {
+  if (configuredLang === "auto") {
+    const navLang = scope?.navigator?.language;
+    if (navLang && LOCALE_CODES.includes(navLang)) {
+      return { lang: navLang, mode: "auto" };
+    }
+    return { lang: "en-IN", mode: "auto" };
+  }
+  return { lang: resolveSupportedLocale(configuredLang), mode: "explicit" };
+}
+
 /**
- * Create a voice session.
- * onEvent receives: {type: 'listening'|'interim'|'final'|'error'|'ended'|'unavailable', token, ...}
- * `token` (on the returned object) is the number of the current session.
+ * Create a VoiceInputTransport backed by browser SpeechRecognition.
+ * Supports dynamic `setLang(locale | "auto")` across the 11 Indian locales.
  */
-export function createVoiceSession(onEvent, { Recognition = getRecognitionConstructor() } = {}) {
+export function createVoiceSession(
+  onEvent,
+  { Recognition = getRecognitionConstructor(), lang = "en-IN", scope = globalThis } = {}
+) {
   let counter = 0;
-  let current = null; // {recognition, token}
+  let current = null; // { recognition, token }
+  let activeLang = lang;
 
   const session = {
     get token() {
@@ -48,6 +64,12 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
     },
     get supported() {
       return Boolean(Recognition);
+    },
+    get lang() {
+      return activeLang;
+    },
+    setLang(nextLang) {
+      activeLang = nextLang || "en-IN";
     },
     start() {
       if (!Recognition) {
@@ -58,13 +80,14 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
       counter += 1;
       const token = counter;
       const recognition = new Recognition();
-      recognition.lang = "en-IN";
+      const resolved = resolveRecognitionLocale(activeLang, scope);
+      recognition.lang = resolved.lang;
       recognition.interimResults = true;
       recognition.continuous = false;
       current = { recognition, token };
 
       const isCurrent = () => current !== null && current.token === token;
-      let produced = false; // true once a non-empty final transcript was emitted
+      let produced = false;
 
       recognition.onresult = (event) => {
         if (!isCurrent()) return;
@@ -77,7 +100,13 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
         }
         if (finalText.trim() !== "") {
           produced = true;
-          onEvent({ type: "final", token, text: finalText.trim() });
+          onEvent({
+            type: "final",
+            token,
+            text: finalText.trim(),
+            lang: resolved.lang,
+            mode: resolved.mode,
+          });
         } else if (interimText !== "") {
           onEvent({ type: "interim", token, text: interimText });
         }
@@ -94,13 +123,12 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
         if (!isCurrent()) return;
         current = null;
         if (!produced) {
-          // The session ended without a usable final transcript.
           onEvent({ type: "error", token, ...mapVoiceError("no-speech") });
         }
         onEvent({ type: "ended", token });
       };
 
-      onEvent({ type: "listening", token });
+      onEvent({ type: "listening", token, lang: resolved.lang, mode: resolved.mode });
       try {
         recognition.start();
       } catch {
@@ -113,7 +141,6 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
     stop() {
       if (!current) return;
       const { recognition } = current;
-      // Drop the token first, so any event that arrives during abort() is ignored.
       current = null;
       counter += 1;
       recognition.onresult = null;
@@ -131,4 +158,51 @@ export function createVoiceSession(onEvent, { Recognition = getRecognitionConstr
     },
   };
   return session;
+}
+
+/**
+ * MediaRecorder audio capture hook prepared for Phase 7 server-side transcription.
+ */
+export function createAudioCaptureTransport(onEvent, scope = globalThis) {
+  let recorder = null;
+  let stream = null;
+  const mediaDevices = scope?.navigator?.mediaDevices;
+  const RecorderCtor = scope?.MediaRecorder;
+
+  return {
+    get supported() {
+      return Boolean(mediaDevices && typeof mediaDevices.getUserMedia === "function" && RecorderCtor);
+    },
+    async start(lang = "auto") {
+      if (!this.supported) {
+        onEvent({ type: "unavailable", message: VOICE_MESSAGES.unavailable });
+        return false;
+      }
+      try {
+        stream = await mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        recorder = new RecorderCtor(stream);
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          const mimeType = recorder?.mimeType || "audio/webm";
+          const blob = new Blob(chunks, { type: mimeType });
+          stream?.getTracks?.().forEach((t) => t.stop());
+          onEvent({ type: "audio-ready", blob, mimeType, lang });
+        };
+        recorder.start();
+        onEvent({ type: "recording", lang });
+        return true;
+      } catch {
+        onEvent({ type: "error", kind: "notAllowed", message: VOICE_MESSAGES.notAllowed });
+        return false;
+      }
+    },
+    stop() {
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      }
+    },
+  };
 }

@@ -8,6 +8,9 @@ services:
     volumes:
       - bolhisab_data:/app/data
     environment:
+      - BOLHISAB_ENV=production
+      - ALLOW_LEGACY_COMPAT=false
+      - BOLHISAB_JWT_SECRET=${BOLHISAB_JWT_SECRET:?Set BOLHISAB_JWT_SECRET in .env before starting production compose}
       - DATABASE_PATH=/app/data/bolhisab.db
       - TRUST_PROXY_HEADERS=true
   frontend:

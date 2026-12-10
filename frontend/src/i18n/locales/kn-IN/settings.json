@@ -1,0 +1,12 @@
+{
+  "title": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಅಂಗಡಿ ನಿರ್ವಹಣೆ",
+  "languageSectionTitle": "ಭಾಷೆ ಮತ್ತು ಧ್ವನಿ ಆದ್ಯತೆಗಳು",
+  "displayLanguageLabel": "ಅಪ್ಲಿಕೇಶನ್ ಪ್ರದರ್ಶನ ಭಾಷೆ",
+  "voiceInputLanguageLabel": "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಭಾಷೆ",
+  "voiceResponseLanguageLabel": "ಧ್ವನಿ ಪ್ರತಿಕ್ರಿಯೆ ಭಾಷೆ",
+  "autoDetectOption": "ಸ್ವಯಂಚಾಲಿತ ಗುರುತಿಸುವಿಕೆ (Auto)",
+  "savePreferences": "ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ",
+  "preferencesSaved": "ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+  "storeSectionTitle": "ಅಂಗಡಿ ವಿವರ",
+  "saveStore": "ಅಂಗಡಿ ವಿವರ ಉಳಿಸಿ"
+}

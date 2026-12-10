@@ -1,0 +1,5 @@
+{
+  "saved_credit": "{customer} यांच्या खात्यात {amount} जोडले आहेत.",
+  "saved_payment": "{customer} कडून {amount} भरणा नोंदवला आहे.",
+  "saved_expense": "{amount} दुकान खर्च नोंदवला आहे."
+}

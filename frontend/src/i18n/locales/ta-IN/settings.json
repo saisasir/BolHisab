@@ -1,0 +1,12 @@
+{
+  "title": "அமைப்புகள் & கடை மேலாண்மை",
+  "languageSectionTitle": "மொழி மற்றும் குரல் விருப்பங்கள்",
+  "displayLanguageLabel": "பயன்பாட்டு காட்சி மொழி",
+  "voiceInputLanguageLabel": "குரல் உள்ளீட்டு மொழி",
+  "voiceResponseLanguageLabel": "குரல் பதில் மொழி",
+  "autoDetectOption": "தானியங்கி கண்டறிதல் (Auto)",
+  "savePreferences": "மொழி விருப்பங்களைச் சேமி",
+  "preferencesSaved": "மொழி விருப்பங்கள் சேமிக்கப்பட்டன.",
+  "storeSectionTitle": "கடை விவரம்",
+  "saveStore": "கடை விவரத்தைச் சேமி"
+}

@@ -4,6 +4,33 @@ import App from "../App.jsx";
 
 const DASHBOARD = { total_outstanding: 750, collected_today: 0, credit_today: 0, expenses_today: 0 };
 const CUSTOMERS = [{ id: 1, name: "Ramesh", phone: "", balance: 750 }];
+const TEST_USER = {
+  id: 1,
+  name: "Shop owner",
+  email: "owner@bolhisab.in",
+  phone: "",
+  display_language: "en-IN",
+  voice_input_language: "auto",
+  voice_response_language: "en-IN",
+  active_store_id: 1,
+  stores: [{ store_id: 1, store_name: "Sai's General Store", role: "owner" }],
+};
+const TEST_STORES = [
+  {
+    id: 1,
+    name: "Sai's General Store",
+    owner_name: "Shop owner",
+    phone: "",
+    address: "",
+    gstin: "",
+    upi_vpa: "",
+    default_display_language: "en-IN",
+    default_voice_input_language: "auto",
+    default_voice_response_language: "en-IN",
+    role: "owner",
+    is_active: true,
+  },
+];
 const INTERPRET_CREDIT = {
   action: "transaction",
   kind: "credit",
@@ -37,12 +64,22 @@ function json(body, status = 200) {
 
 // Installs a fetch mock. `overrides` maps "METHOD /path" to a handler returning a Response.
 function installFetch(overrides = {}) {
+  localStorage.setItem("bolhisab.auth_token", "test-jwt-token");
+  localStorage.setItem("bolhisab.active_store_id", "1");
+  localStorage.setItem("bolhisab.display_language", "en-IN");
   const calls = [];
   const defaults = {
+    "GET /api/v1/auth/me": () => json(TEST_USER),
+    "GET /api/v1/stores": () => json(TEST_STORES),
+    "GET /api/v1/dashboard": () => json(DASHBOARD),
+    "GET /api/v1/customers": () => json(CUSTOMERS),
+    "GET /api/v1/transactions": () => json([]),
     "GET /api/dashboard": () => json(DASHBOARD),
     "GET /api/customers": () => json(CUSTOMERS),
     "GET /api/transactions": () => json([]),
     "GET /health": () => json({ status: "ok", app: "BolHisab", storage_mode: "persistent" }),
+    "POST /api/v1/interpret": () => json(INTERPRET_CREDIT),
+    "POST /api/v1/transactions": () => json(SAVE_RESULT),
     "POST /api/interpret": () => json(INTERPRET_CREDIT),
     "POST /api/transactions": () => json(SAVE_RESULT),
   };
@@ -51,7 +88,7 @@ function installFetch(overrides = {}) {
     const method = (init.method || "GET").toUpperCase();
     const key = `${method} ${path}`;
     calls.push({ key, body: init.body ? JSON.parse(init.body) : null });
-    const handler = overrides[key] || defaults[key];
+    const handler = overrides[key] || overrides[key.replace("/api/v1", "/api")] || defaults[key];
     if (!handler) return json({ detail: "not found" }, 404);
     return handler(init);
   });
@@ -94,6 +131,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
   delete globalThis.SpeechRecognition;
@@ -114,7 +152,7 @@ describe("confirm and save", () => {
     fireEvent.click(confirm);
 
     await waitFor(() => expect(screen.getByText(/account is updated/)).toBeTruthy());
-    expect(countCalls(calls, "POST /api/transactions")).toBe(1);
+    expect(countCalls(calls, "POST /api/v1/transactions")).toBe(1);
   });
 
   it("disables confirm and shows Saving while the save is in flight", async () => {
@@ -296,7 +334,7 @@ describe("voice states in the UI", () => {
       recognition.onresult({ resultIndex: 0, results: [{ 0: { transcript: "Ramesh credit 500" }, isFinal: true }] });
     });
     await waitFor(() => expect(screen.getByText(/You said/)).toBeTruthy());
-    expect(countCalls(calls, "POST /api/interpret")).toBe(1);
+    expect(countCalls(calls, "POST /api/v1/interpret")).toBe(1);
   });
 });
 

@@ -1,0 +1,17 @@
+{
+  "overview": "Overview",
+  "billing": "POS Billing",
+  "sales": "Sales history",
+  "customers": "Customers",
+  "households": "Households",
+  "products": "Products",
+  "inventory": "Inventory",
+  "stockArrivals": "Stock arrivals",
+  "transactions": "Transactions",
+  "settings": "Settings",
+  "needAHand": "Need a hand?",
+  "askByVoice": "Just ask BolHisab by voice.",
+  "switchStore": "Switch store",
+  "addStore": "New store",
+  "activeStore": "Active store"
+}

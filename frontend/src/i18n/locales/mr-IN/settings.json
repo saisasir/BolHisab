@@ -1,0 +1,12 @@
+{
+  "title": "सेटिंग्ज आणि दुकान व्यवस्थापन",
+  "languageSectionTitle": "भाषा आणि आवाज प्राधान्ये",
+  "displayLanguageLabel": "अॅपची भाषा",
+  "voiceInputLanguageLabel": "आवाज इनपुट भाषा",
+  "voiceResponseLanguageLabel": "आवाज प्रतिसाद भाषा",
+  "autoDetectOption": "स्वयंचलित ओळख (Auto)",
+  "savePreferences": "भाषा प्राधान्ये जतन करा",
+  "preferencesSaved": "भाषा प्राधान्ये जतन केली.",
+  "storeSectionTitle": "दुकान तपशील",
+  "saveStore": "दुकान तपशील जतन करा"
+}

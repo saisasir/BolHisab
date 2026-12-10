@@ -1,0 +1,19 @@
+{
+  "brandName": "बोलहिसाब",
+  "brandTagline": "आपकी दुकान, आपके शब्दों में",
+  "loadingLedger": "खाता लोड हो रहा है…",
+  "ledgerSynced": "खाता सिंक हो गया",
+  "offlineWarning": "ऑफ़लाइन – डेटा पुराना हो सकता है",
+  "tryAgain": "फिर कोशिश करें",
+  "refreshData": "डेटा रीफ़्रेश करें",
+  "cancel": "रद्द करें",
+  "save": "सहेजें",
+  "saving": "सहेजा जा रहा है…",
+  "confirmAndSave": "पुष्टि करें और सहेजें",
+  "entrySaved": "प्रविष्टि सहेजी गई।",
+  "signOut": "लॉग आउट",
+  "roleOwner": "मालिक",
+  "roleManager": "प्रबंधक",
+  "roleCashier": "कैशियर",
+  "workspace": "कार्यक्षेत्र"
+}

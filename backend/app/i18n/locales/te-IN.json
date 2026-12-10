@@ -1,0 +1,21 @@
+{
+  "draft_credit": "{customer} ఖాతాకు {amount} ఉధార్ జోడించండి.",
+  "draft_household_credit": "{customer} ఖాతాలో {actor} తీసుకున్న {amount} ఉధార్ జోడించండి.",
+  "draft_payment": "{customer} నుండి {amount} చెల్లింపు నమోదు చేయండి.",
+  "draft_household_payment": "{customer} ఖాతాకు {actor} చెల్లించిన {amount} నమోదు చేయండి.",
+  "draft_expense": "{amount} దుకాణం ఖర్చు నమోదు చేయండి.",
+  "draft_stock_in": "స్టాక్‌లో {product} {qty} {unit} చేర్చండి.",
+  "draft_stock_out": "{product} స్టాక్‌ను {qty} {unit} తగ్గించండి ({reason}).",
+  "stock_single": "{product} ప్రస్తుతం {qty} {unit} స్టాక్‌లో ఉంది.",
+  "low_stock_summary": "{count} తక్కువ స్టాక్ ఉత్పత్తులు ఉన్నాయి.",
+  "saved_credit": "{customer} ఖాతాలో {amount} జోడించబడింది.",
+  "saved_payment": "{customer} నుండి {amount} చెల్లింపు నమోదు చేయబడింది.",
+  "saved_expense": "{amount} దుకాణం ఖర్చు నమోదు చేయబడింది.",
+  "balance_single": "{customer} బకాయి బ్యాలెన్స్ {balance} ఉంది.",
+  "clarify_multi_customer": "ఒకటి కంటే ఎక్కువ మంది కస్టమర్లు కనిపించారు: {customers}. ఎవరిని ఎంచుకోవాలి?",
+  "clarify_who": "ఈ ఎంట్రీ ఏ కస్టమర్ కోసం?",
+  "clarify_balance_who": "ఏ కస్టమర్ బ్యాలెన్స్ చూడాలి?",
+  "clarify_missing_amount": "దయచేసి మొత్తాన్ని చెప్పండి, ఉదాహరణకు: రమేష్ 500 ఉధార్.",
+  "clarify_not_understood": "నాకు అర్థం కాలేదు. దయచేసి మళ్లీ చెప్పండి.",
+  "summary_message": "ఈరోజు వసూళ్లు {collected_today} రూపాయలు, కొత్త ఉధార్ {credit_today} రూపాయలు, ఖర్చులు {expenses_today} రూపాయలు."
+}

@@ -1,0 +1,12 @@
+{
+  "title": "সেটিংস ও দোকান পরিচালনা",
+  "languageSectionTitle": "ভাষা ও ভয়েস পছন্দসমূহ",
+  "displayLanguageLabel": "অ্যাপ প্রদর্শনের ভাষা",
+  "voiceInputLanguageLabel": "ভয়েস ইনপুট ভাষা",
+  "voiceResponseLanguageLabel": "ভয়েস উত্তর ভাষা",
+  "autoDetectOption": "স্বয়ংক্রিয় শনাক্তকরণ (Auto)",
+  "savePreferences": "ভাষা পছন্দ সংরক্ষণ করুন",
+  "preferencesSaved": "ভাষা পছন্দ সংরক্ষণ হয়েছে।",
+  "storeSectionTitle": "দোকানের তথ্য",
+  "saveStore": "দোকানের তথ্য সংরক্ষণ করুন"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "સેટિંગ્સ અને દુકાન સંચાલન",
+  "languageSectionTitle": "ભાષા અને અવાજ પસંદગીઓ",
+  "displayLanguageLabel": "એપની પ્રદર્શન ભાષા",
+  "voiceInputLanguageLabel": "વૉઇસ ઇનપુટ ભાષા",
+  "voiceResponseLanguageLabel": "વૉઇસ જવાબ ભાષા",
+  "autoDetectOption": "સ્વયંસંચાલિત ઓળખ (Auto)",
+  "savePreferences": "ભાષા પસંદગીઓ સાચવો",
+  "preferencesSaved": "ભાષા પસંદગીઓ સાચવી.",
+  "storeSectionTitle": "દુકાનની વિગત",
+  "saveStore": "દુકાનની વિગત સાચવો"
+}

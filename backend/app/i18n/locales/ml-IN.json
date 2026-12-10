@@ -1,0 +1,5 @@
+{
+  "saved_credit": "{customer} അക്കൗണ്ടിലേക്ക് {amount} ചേർത്തു.",
+  "saved_payment": "{customer}-ൽ നിന്ന് {amount} പേയ്മെന്റ് രേഖപ്പെടുത്തി.",
+  "saved_expense": "{amount} കട ചെലവ് രേഖപ്പെടുത്തി."
+}

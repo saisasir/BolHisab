@@ -1,0 +1,12 @@
+{
+  "title": "ക്രമീകരണങ്ങളും കട നിയന്ത്രണവും",
+  "languageSectionTitle": "ഭാഷയും വോയ്സ് മുൻഗണനകളും",
+  "displayLanguageLabel": "ആപ്പ് പ്രദർശന ഭാഷ",
+  "voiceInputLanguageLabel": "വോയ്സ് ഇൻപുട്ട് ഭാഷ",
+  "voiceResponseLanguageLabel": "വോയ്സ് മറുപടി ഭാഷ",
+  "autoDetectOption": "ഓട്ടോമാറ്റിക് തിരിച്ചറിയൽ (Auto)",
+  "savePreferences": "ഭാഷാ മുൻഗണനകൾ സേവ് ചെയ്യുക",
+  "preferencesSaved": "ഭാഷാ മുൻഗണനകൾ സേവ് ചെയ്തു.",
+  "storeSectionTitle": "കടയുടെ വിവരം",
+  "saveStore": "കടയുടെ വിവരം സേവ് ചെയ്യുക"
+}

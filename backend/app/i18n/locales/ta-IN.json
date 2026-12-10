@@ -1,0 +1,8 @@
+{
+  "draft_credit": "{customer} கணக்கில் {amount} கடன் சேர்க்கவும்.",
+  "draft_payment": "{customer} இடமிருந்து {amount} வரவு பதிவு செய்யவும்.",
+  "draft_expense": "{amount} கடை செலவு பதிவு செய்யவும்.",
+  "saved_credit": "{customer} கணக்கில் {amount} சேர்க்கப்பட்டது.",
+  "saved_payment": "{customer} இடமிருந்து {amount} வரவு பதிவு செய்யப்பட்டது.",
+  "saved_expense": "{amount} கடை செலவு பதிவு செய்யப்பட்டது."
+}

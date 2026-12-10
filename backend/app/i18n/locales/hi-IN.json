@@ -1,0 +1,21 @@
+{
+  "draft_credit": "{customer} के खाते में {amount} उधार जोड़ें।",
+  "draft_household_credit": "{customer} के खाते में {actor} द्वारा {amount} उधार जोड़ें।",
+  "draft_payment": "{customer} से {amount} भुगतान दर्ज करें।",
+  "draft_household_payment": "{customer} के खाते में {actor} से {amount} भुगतान दर्ज करें।",
+  "draft_expense": "{amount} का दुकान खर्च दर्ज करें।",
+  "draft_stock_in": "स्टॉक में {product} के {qty} {unit} जोड़ें।",
+  "draft_stock_out": "{product} का स्टॉक {qty} {unit} कम करें ({reason})।",
+  "stock_single": "{product} का वर्तमान स्टॉक {qty} {unit} है।",
+  "low_stock_summary": "{count} कम स्टॉक उत्पाद मिले।",
+  "saved_credit": "{customer} के खाते में {amount} जोड़ दिए गए हैं।",
+  "saved_payment": "{customer} से {amount} का भुगतान दर्ज हो गया है।",
+  "saved_expense": "{amount} का दुकान खर्च दर्ज हो गया है।",
+  "balance_single": "{customer} का बकाया बैलेंस {balance} है।",
+  "clarify_multi_customer": "एक से अधिक ग्राहक मिले: {customers}। आप किसे चुनना चाहते हैं?",
+  "clarify_who": "यह लेन-देन किस ग्राहक के लिए है?",
+  "clarify_balance_who": "आप किस ग्राहक का बैलेंस देखना चाहते हैं?",
+  "clarify_missing_amount": "कृपया राशि बताएं, जैसे: रमेश 500 उधार।",
+  "clarify_not_understood": "मैं यह समझ नहीं पाया। कृपया फिर से बोलें या चुनें।",
+  "summary_message": "आज की वसूली {collected_today} रुपये, नया उधार {credit_today} रुपये और खर्च {expenses_today} रुपये है।"
+}

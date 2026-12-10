@@ -1,0 +1,16 @@
+{
+  "productsTitle": "Product catalogue",
+  "productsSubtitle": "Manage kirana items, prices, units, barcodes, and regional aliases",
+  "searchProductsPlaceholder": "Search by name, SKU, barcode, or alias",
+  "addProduct": "Add product",
+  "categoriesTitle": "Categories",
+  "unitsTitle": "Units & packaging",
+  "inventoryTitle": "Inventory & stock movements",
+  "inventorySubtitle": "Monitor stock levels, reorder alerts, adjustments, and movement ledger",
+  "arrivalsTitle": "Stock arrivals",
+  "arrivalsSubtitle": "Record incoming stock purchases and reverse cancelled deliveries",
+  "newArrival": "Record stock arrival",
+  "recordAdjustment": "Record stock adjustment",
+  "reviewInventoryTitle": "Review stock change before saving",
+  "reviewInventorySubtitle": "Confirm product, quantity, and unit. No stock is modified yet."
+}

@@ -71,3 +71,23 @@ def test_property_8_no_fabricated_customer_names(words: list[str]) -> None:
 
     for name in names:
         assert whole_word_in(name, text), f"{name!r} is not in {text!r}"
+
+
+def test_property_8_regression_non_contiguous_filler_span() -> None:
+    """Filler tokens between words must never be dropped to join separate names."""
+    samples = [
+        "Mohan to Mohan 500 bought",
+        "Mohan for Kiran 500 credit",
+        "Mohan, Mohan 500 bought",
+        "Mohan - Kiran 500 credit",
+        "added 500 to Mohan for Kiran",
+    ]
+    for text in samples:
+        result = interpret(text, KNOWN)
+        if isinstance(result, Draft) and result.customer is not None:
+            assert whole_word_in(result.customer, text), f"{result.customer!r} is not in {text!r}"
+
+    res = interpret("Mohan to Mohan 500 bought", KNOWN)
+    assert isinstance(res, Draft)
+    assert res.customer == "Mohan"
+    assert res.amount == Decimal("500")

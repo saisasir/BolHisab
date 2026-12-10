@@ -1,0 +1,15 @@
+{
+  "amountFormat": "Enter an amount with up to 2 decimals, for example 250.50.",
+  "amountPositive": "The amount must be more than 0.",
+  "amountMax": "The amount must be at most 10,000,000.",
+  "customerRequired": "Choose or type a customer name.",
+  "genericServerError": "Server error. Please try again.",
+  "timeoutError": "The server took too long to respond.",
+  "networkError": "Can't reach the ledger. Check your connection.",
+  "rateLimitError": "Too many requests. Wait a minute and try again.",
+  "shapeError": "The server sent an unexpected response.",
+  "unauthorized": "Your session has expired. Please sign in again.",
+  "forbidden": "You do not have permission to perform this action.",
+  "requestFailed": "The request could not be completed.",
+  "timeoutCheckLedger": "Check the transaction list before confirming again."
+}

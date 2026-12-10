@@ -1,0 +1,15 @@
+{
+  "overview": "సారాంశం",
+  "customers": "ఖాతాదారులు",
+  "households": "కుటుంబ ఖాతాలు",
+  "products": "వస్తువులు",
+  "inventory": "ఇన్వెంటరీ",
+  "stockArrivals": "స్టాక్ రాక",
+  "transactions": "లావాదేవీలు",
+  "settings": "సెట్టింగ్‌లు",
+  "needAHand": "సహాయం కావాలా?",
+  "askByVoice": "మాట్లాడి బోల్‌హిసాబ్‌ను అడగండి.",
+  "switchStore": "దుకాణం మార్చండి",
+  "addStore": "కొత్త దుకాణం",
+  "activeStore": "సక్రియ దుకాణం"
+}

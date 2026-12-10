@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 export default [
   { ignores: ["dist/**", "node_modules/**"] },
   {
-    files: ["src/**/*.{js,jsx}", "e2e/**/*.{js,jsx}", "vite.config.js"],
+    files: ["src/**/*.{js,jsx}", "e2e/**/*.{js,jsx}", "scripts/**/*.mjs", "vite.config.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

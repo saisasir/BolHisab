@@ -1,0 +1,15 @@
+{
+  "overview": "सारांश",
+  "customers": "ग्राहक",
+  "households": "परिवार खाते",
+  "products": "उत्पाद",
+  "inventory": "इन्वेंटरी",
+  "stockArrivals": "स्टॉक आवक",
+  "transactions": "लेन-देन",
+  "settings": "सेटिंग्स",
+  "needAHand": "मदद चाहिए?",
+  "askByVoice": "बोलकर बोलहिसाब से पूछें।",
+  "switchStore": "दुकान बदलें",
+  "addStore": "नई दुकान",
+  "activeStore": "सक्रिय दुकान"
+}

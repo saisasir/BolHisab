@@ -3,6 +3,17 @@ import { render, screen, waitFor, act, cleanup } from "@testing-library/react";
 import App from "../App.jsx";
 
 const DASHBOARD_OK = { total_outstanding: 0, collected_today: 0, credit_today: 0, expenses_today: 0 };
+const TEST_USER = {
+  id: 1,
+  name: "Shopkeeper",
+  email: "owner@bolhisab.in",
+  phone: "",
+  display_language: "en-IN",
+  voice_input_language: "auto",
+  voice_response_language: "en-IN",
+  active_store_id: 1,
+  stores: [{ store_id: 1, store_name: "Sai's General Store", role: "owner" }],
+};
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -12,8 +23,17 @@ function jsonResponse(body, status = 200) {
 }
 
 function mockApi(routes) {
+  localStorage.setItem("bolhisab.auth_token", "test-jwt-token");
+  localStorage.setItem("bolhisab.active_store_id", "1");
+  const merged = {
+    "/api/v1/auth/me": { body: TEST_USER },
+    "/api/v1/stores": { body: [] },
+    ...routes,
+  };
   const fetchMock = vi.fn(async (url) => {
-    const route = routes[String(url)];
+    const path = String(url).split("?")[0];
+    const compatPath = path.replace("/api/v1", "/api");
+    const route = merged[path] || merged[compatPath];
     if (!route) return jsonResponse({ detail: "not found" }, 404);
     return jsonResponse(route.body, route.status ?? 200);
   });
@@ -29,6 +49,7 @@ async function flushEffects() {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -44,7 +65,7 @@ describe("F-05: unexpected API shape must not blank the app", () => {
     await flushEffects();
 
     await waitFor(() => {
-      expect(screen.getByText(/shopkeeper/)).toBeTruthy();
+      expect(screen.getByRole("heading", { name: /Shopkeeper/ })).toBeTruthy();
     });
   });
 });

@@ -1,0 +1,19 @@
+{
+  "brandName": "బోల్‌హిసాబ్",
+  "brandTagline": "మీ దుకాణం, మీ మాటల్లో",
+  "loadingLedger": "ఖాతా లోడ్ అవుతోంది…",
+  "ledgerSynced": "ఖాతా సింక్ అయింది",
+  "offlineWarning": "ఆఫ్‌లైన్ – డేటా పాతది కావచ్చు",
+  "tryAgain": "మళ్ళీ ప్రయత్నించండి",
+  "refreshData": "డేటా రిఫ్రెష్ చేయండి",
+  "cancel": "రద్దు చేయండి",
+  "save": "సేవ్ చేయండి",
+  "saving": "సేవ్ అవుతోంది…",
+  "confirmAndSave": "నిర్ధారించి సేవ్ చేయండి",
+  "entrySaved": "నమోదు సేవ్ అయింది.",
+  "signOut": "సైన్ అవుట్",
+  "roleOwner": "యజమాని",
+  "roleManager": "మేనేజర్",
+  "roleCashier": "క్యాషియర్",
+  "workspace": "వర్క్‌స్పేస్"
+}

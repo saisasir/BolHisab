@@ -1,9 +1,6 @@
 import React from "react";
+import defaultI18n from "./i18n";
 
-/**
- * Last-resort boundary. A render error shows a short message and a reload control
- * instead of a blank page. The error itself is not shown to the user.
- */
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -15,18 +12,18 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
-    // Keep the details for developers without displaying them.
     console.error("BolHisab render error:", error, info && info.componentStack);
   }
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    const t = (key) => defaultI18n.t(`common:${key}`);
     return (
       <div role="alert" className="error-boundary">
-        <h2>Something went wrong on this screen.</h2>
-        <p>Reload the page to continue.</p>
+        <h2>{t("errorBoundaryTitle")}</h2>
+        <p>{t("errorBoundarySubtitle")}</p>
         <button type="button" onClick={() => window.location.reload()}>
-          Reload
+          {t("reload")}
         </button>
       </div>
     );

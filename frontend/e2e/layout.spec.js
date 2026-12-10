@@ -24,8 +24,41 @@ const INTERPRET_CREDIT = {
   new_balance: 1250,
 };
 
+const TEST_USER = {
+  id: 1,
+  name: "Shopkeeper",
+  email: "owner@bolhisab.in",
+  phone: "",
+  display_language: "en-IN",
+  voice_input_language: "auto",
+  voice_response_language: "en-IN",
+  active_store_id: 1,
+  stores: [{ store_id: 1, store_name: "Sai's General Store", role: "owner" }],
+};
+const TEST_STORES = [
+  {
+    id: 1,
+    name: "Sai's General Store",
+    owner_name: "Shopkeeper",
+    phone: "",
+    address: "",
+    gstin: "",
+    upi_vpa: "",
+    default_display_language: "en-IN",
+    default_voice_input_language: "auto",
+    default_voice_response_language: "en-IN",
+    role: "owner",
+    is_active: true,
+  },
+];
+
 // Replaces every API call with a fixture, so the layout depends only on the frontend.
 async function mockApi(page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("bolhisab.auth_token", "e2e-token");
+    localStorage.setItem("bolhisab.active_store_id", "1");
+    localStorage.setItem("bolhisab.display_language", "en-IN");
+  });
   await page.route("**/api/**", (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -33,10 +66,14 @@ async function mockApi(page) {
     const json = (body, status = 200) =>
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-    if (pathname === "/api/dashboard") return json(DASHBOARD);
-    if (pathname === "/api/customers") return json(CUSTOMERS);
-    if (pathname === "/api/transactions" && method === "GET") return json(TRANSACTIONS);
-    if (pathname === "/api/interpret") return json(INTERPRET_CREDIT);
+    if (pathname === "/api/v1/auth/me") return json(TEST_USER);
+    if (pathname === "/api/v1/stores") return json(TEST_STORES);
+    if (pathname === "/api/dashboard" || pathname === "/api/v1/dashboard") return json(DASHBOARD);
+    if (pathname === "/api/customers" || pathname === "/api/v1/customers") return json(CUSTOMERS);
+    if ((pathname === "/api/transactions" || pathname === "/api/v1/transactions") && method === "GET") {
+      return json(TRANSACTIONS);
+    }
+    if (pathname === "/api/interpret" || pathname === "/api/v1/interpret") return json(INTERPRET_CREDIT);
     return json({ detail: "not found" }, 404);
   });
   await page.route("**/health", (route) =>

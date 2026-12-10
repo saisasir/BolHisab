@@ -1,0 +1,23 @@
+{
+  "kicker": "YOUR VOICE ASSISTANT",
+  "headlineStart": "Say it.",
+  "headlineAccent": "We'll handle it.",
+  "subtitle": "Record credit, collect payments or check balances — just speak naturally.",
+  "welcomePrompt": "{{greeting}}! Tell me what happened in your shop.",
+  "commandPlaceholder": "Try \"Ramesh credit 500\" or \"Ramesh paid 300\"",
+  "commandAriaLabel": "Command",
+  "working": "Working…",
+  "processCommand": "Process command",
+  "tapToSpeak": "Tap to speak",
+  "listening": "Listening…",
+  "voiceUnavailable": "Voice unavailable",
+  "startVoiceAria": "Start voice input",
+  "stopVoiceAria": "Stop listening",
+  "muteVoice": "Mute voice",
+  "voiceMuted": "Voice muted",
+  "muteVoiceAria": "Mute voice replies",
+  "unmuteVoiceAria": "Unmute voice replies",
+  "autoModeLabel": "Auto-detect",
+  "ttsUnavailableNotice": "Spoken playback is unavailable for {{locale}} in this browser. Showing response on screen.",
+  "voiceUnavailableLabel": "Voice is unavailable in this browser. Typing or Wispr Flow dictation into the command box works."
+}
