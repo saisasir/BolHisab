@@ -199,6 +199,10 @@ AMOUNT_RE = re.compile(
     r"(?![\w.,]?\d)"
 )
 MALFORMED_DECIMAL_RE = re.compile(r"\d\.\d{3,}")
+QUANTITY_RE = re.compile(
+    r"\d+(?:\.\d+)?\s*(?:kg|kgs|kilo|kilos|g|gm|gms|gram|grams|l|ltr|litre|litres|liter|liters"
+    r"|ml|pcs|pc|piece|pieces|packet|packets|dozen|किलो|ग्राम|लीटर|కిలో|గ్రాములు)(?![\w])"
+)
 TOKEN_EDGE_CHARS = ".,;:!?\"()[]{}"
 
 # Zero-digit Unicode codepoints for major Indian scripts normalized to ASCII 0-9.
@@ -547,6 +551,14 @@ def _classify_kinds(lower: str, text: str, matches: list[str]) -> list[str]:
     if ("credit" in raw or "payment" in raw) and _extract_new_name(text) is not None:
         return [k for k in raw if k != "expense"]
     return [k for k in raw if k == "expense"]
+
+
+def _is_quantity_not_money(lower: str) -> bool:
+    """True for "2 kg flour": the number is a quantity, not rupees, and no product matched."""
+    if not QUANTITY_RE.search(lower):
+        return False
+    explicit_money = tuple(CURRENCY_WORDS) + ("expense", "spent") + STRONG_EXPENSE_WORDS
+    return not _has_any(lower, explicit_money)
 
 
 def _amount_clarify(amounts: list[Decimal], locale: str) -> Clarify:
@@ -1364,6 +1376,13 @@ def interpret_with_entities(
         if amount <= 0 or amount > MAX_AMOUNT:
             return RangeError(translate(locale, "error_range"))
 
+        if _is_quantity_not_money(lower):
+            return Clarify(
+                message=translate(locale, "clarify_unknown_product"),
+                options=[],
+                message_key="clarify_unknown_product",
+            )
+
         known_hits = [m.matched_text for m in mentions]
         kinds = _classify_kinds(lower, normalized, known_hits)
         if not kinds:
@@ -1437,6 +1456,18 @@ def interpret_with_entities(
         name = _extract_new_name(normalized)
         if name is None:
             return Clarify(message=translate(locale, "clarify_who"), message_key="clarify_who")
+        first_name_hits = [
+            n for n in customer_repo.known_names(db, store_id)
+            if n.casefold() != name.casefold() and n.casefold().split()[:1] == [name.casefold()]
+        ]
+        if first_name_hits:
+            return Clarify(
+                message=translate(
+                    locale, "clarify_multi_customer", customers=", ".join(first_name_hits)
+                ),
+                options=first_name_hits,
+                message_key="clarify_multi_customer",
+            )
         # Double-check against inactive or ambiguous exact-name collisions
         dup_hits = customer_repo.list_by_name_ci(db, store_id, name)
         if len(dup_hits) > 1:
@@ -1447,6 +1478,9 @@ def interpret_with_entities(
                 message_key="clarify_multi_customer",
             )
         return Draft(kind, amount, name, True, _default_note(kind, normalized))
+
+    if not mentions and _has_any(lower, SUMMARY_PHRASES):
+        return SummaryQuery()
 
     if _has_any(lower, BALANCE_WORDS):
         if not mentions:
