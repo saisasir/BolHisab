@@ -354,3 +354,67 @@ describe("storage notice", () => {
     expect(screen.queryByText(/Demo data may reset/)).toBeNull();
   });
 });
+
+describe("spoken correction and confirmation", () => {
+  it("'make it six hundred' fixes the amount, then 'yes' saves the corrected amount once", async () => {
+    let interpretCalls = 0;
+    const calls = installFetch({
+      "POST /api/v1/interpret": () => {
+        interpretCalls += 1;
+        return json(
+          interpretCalls === 1
+            ? INTERPRET_CREDIT
+            : { action: "transaction", kind: "expense", amount: 600, customer: null, note: "", message: "x" }
+        );
+      },
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+
+    await speakCommand("make it six hundred");
+    await waitFor(() => expect(screen.getByDisplayValue("600.00")).toBeTruthy());
+    expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
+    expect(calls.filter((c) => c.key === "POST /api/v1/interpret")[1].body.text).toBe("expense six hundred");
+
+    await speakCommand("yes");
+    await waitFor(() => expect(countCalls(calls, "POST /api/v1/transactions")).toBe(1));
+    const save = calls.find((c) => c.key === "POST /api/v1/transactions");
+    expect(save.body.amount).toBe(600);
+    expect(save.body.customer).toBe("Ramesh");
+  });
+
+  it("an unreadable correction leaves the draft unchanged", async () => {
+    let interpretCalls = 0;
+    const calls = installFetch({
+      "POST /api/v1/interpret": () => {
+        interpretCalls += 1;
+        return json(
+          interpretCalls === 1
+            ? INTERPRET_CREDIT
+            : { action: "clarify", message: "not understood", options: [] }
+        );
+      },
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+    await speakCommand("make it banana");
+    await waitFor(() => expect(screen.getByText(/couldn't understand that amount/)).toBeTruthy());
+    expect(screen.getByDisplayValue("500.00")).toBeTruthy();
+    expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
+  });
+
+  it("'no' discards the draft without saving", async () => {
+    const calls = installFetch();
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+    await speakCommand("no");
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Confirm & save/ })).toBeNull());
+    expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
+  });
+});

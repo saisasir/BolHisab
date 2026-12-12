@@ -9,6 +9,8 @@
   "working": "Working…",
   "processCommand": "Process command",
   "tapToSpeak": "Tap to speak",
+  "askByVoice": "Ask by voice",
+  "confirmVoiceAction": "Say yes to activate, or no to cancel.",
   "listening": "Listening…",
   "voiceUnavailable": "Voice unavailable",
   "startVoiceAria": "Start voice input",

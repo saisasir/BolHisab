@@ -1,7 +1,5 @@
-// Modular voice input transport:
-// 1. Browser Web Speech API with configurable locale or auto mode.
-// 2. MediaRecorder audio capture hook for future server-side transcription (Phase 7).
-// 3. Manual text fallback always remains enabled in the UI.
+// Provider-neutral voice input contract. The browser provider is the default today;
+// a future Wispr Flow adapter can be injected without changing app workflows.
 
 import { LOCALE_CODES, resolveSupportedLocale } from "./i18n/locales";
 
@@ -52,8 +50,12 @@ export function resolveRecognitionLocale(configuredLang = "en-IN", scope = globa
  */
 export function createVoiceSession(
   onEvent,
-  { Recognition = getRecognitionConstructor(), lang = "en-IN", scope = globalThis } = {}
+  { provider, Recognition = getRecognitionConstructor(), lang = "en-IN", scope = globalThis } = {}
 ) {
+  // Providers implement { supported, start(), stop(), setLang(locale) } and emit
+  // the same listening/interim/final/error/unavailable/ended events. Keep any
+  // future Wispr Flow credentials and authenticated requests behind the backend.
+  if (provider) return provider({ onEvent, lang, scope });
   let counter = 0;
   let current = null; // { recognition, token }
   let activeLang = lang;
@@ -161,7 +163,7 @@ export function createVoiceSession(
 }
 
 /**
- * MediaRecorder audio capture hook prepared for Phase 7 server-side transcription.
+ * Audio capture primitive for a future server-backed speech provider.
  */
 export function createAudioCaptureTransport(onEvent, scope = globalThis) {
   let recorder = null;

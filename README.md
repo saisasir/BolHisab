@@ -67,6 +67,8 @@ npm run dev
   2. **Voice Input Language** (`auto` or any of the 11 locales)
   3. **Voice Response Language**
 - **Current Coverage (Phase 4):** Text/NLU interpreter supports ledger, inventory, and POS billing (`sale_draft`) commands across English, Hindi (Devanagari + Hinglish), and Telugu (Telugu script + Tenglish) with customer/household/product disambiguation and **mandatory confirmation (`SaleReviewCard`) before checkout**. Cloud STT/TTS across all 11 locales remains deferred to Phase 7.
+- **App-wide voice controls:** The microphone is available on workspace pages and login/register. Speak navigation commands such as “open customers”, search for a value, fill a labeled field, or say “click” plus a visible button name. Button activation asks for a separate “yes”; “no” cancels. For a reviewed ledger entry, sale, stock change, or return, say “yes” to confirm or “no” to discard. Browser Speech Recognition and speech synthesis remain the current providers.
+- **Future speech providers:** `frontend/src/voice.js` exposes a provider injection point with a stable event contract, so a Wispr Flow adapter can be connected later without rewriting the app command and confirmation flows. Provider credentials and authenticated API requests belong on the backend. No Wispr Flow credentials or API documentation are currently configured, so this repo does not claim a live Wispr integration.
 
 ## API Overview (`/api/v1`)
 

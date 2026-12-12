@@ -74,6 +74,8 @@ import {
 } from "./reviewMachine";
 import { browserSpeaker, spokenRupees } from "./speech";
 import { createVoiceSession } from "./voice";
+import { executeVoiceCommand, resolveVoiceCommand } from "./voiceCommands";
+import { parseAmountCorrection } from "./draftCorrection";
 
 const EXAMPLES = ['"Ramesh credit 500"', '"Ramesh paid 300"', '"Record 250 expense for vegetables"'];
 
@@ -82,9 +84,9 @@ function draftSpeech(draft, responseLang) {
     return draft.message;
   }
   const amount = spokenRupees(draft.amount ?? draft.amountText);
-  if (draft.kind === "expense") return `Record an expense of ${amount}. Please confirm on screen.`;
-  if (draft.kind === "payment") return `Record ${amount} received from ${draft.customer}. Please confirm on screen.`;
-  return `Add ${amount} credit to ${draft.customer}. Please confirm on screen.`;
+  if (draft.kind === "expense") return `Record an expense of ${amount}. Say yes to save, or no to cancel.`;
+  if (draft.kind === "payment") return `Record ${amount} received from ${draft.customer}. Say yes to save, or no to cancel.`;
+  return `Add ${amount} credit to ${draft.customer}. Say yes to save, or no to cancel.`;
 }
 
 function savedSpeech(draft, result, responseLang) {
@@ -160,6 +162,8 @@ function WorkspaceShell() {
   const [command, setCommand] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
+  const [voiceFeedback, setVoiceFeedback] = useState("");
+  const [pendingVoiceAction, setPendingVoiceAction] = useState(null);
   const [ttsNotice, setTtsNotice] = useState("");
   const [voiceMuted, setVoiceMuted] = useState(false);
   const [notice, setNotice] = useState("");
@@ -261,8 +265,99 @@ function WorkspaceShell() {
   async function submitCommand(raw) {
     const text = String(raw ?? "").trim();
     if (!text || inFlight.current) return;
+
+    const lowerText = text.toLocaleLowerCase().replace(/[.!?]+$/, "");
+    if (pendingVoiceAction && /^(yes|yes please|confirm|do it|go ahead)$/.test(lowerText)) {
+      const pending = pendingVoiceAction;
+      setPendingVoiceAction(null);
+      const executed = executeVoiceCommand({ ...pending, type: "click" });
+      const response = executed ? `Done. ${pending.name}.` : "That control is no longer available. Please try again.";
+      setVoiceFeedback(response);
+      speakMessage(response);
+      return;
+    }
+    if (pendingVoiceAction && /^(no|cancel|never mind|nevermind)$/.test(lowerText)) {
+      setPendingVoiceAction(null);
+      setVoiceFeedback("Cancelled.");
+      speakMessage("Cancelled.");
+      return;
+    }
+
+    if (pendingVoiceAction) setPendingVoiceAction(null);
+
+    if (/^(yes|yes please|confirm|do it|go ahead)$/.test(lowerText)) {
+      if (returnDraft) return confirmReturnDraft();
+      if (saleDraft) return confirmSaleDraft();
+      if (invDraft) return confirmInventoryDraft();
+      if (flow.status === STATUS.REVIEWING && flow.draft) return confirmDraft();
+      const response = "There is no action waiting for confirmation.";
+      setVoiceFeedback(response);
+      speakMessage(response);
+      return;
+    }
+    if (/^(no|cancel|never mind|nevermind)$/.test(lowerText)) {
+      if (returnDraft) setReturnDraft(null);
+      else if (saleDraft) setSaleDraft(null);
+      else if (invDraft) setInvDraft(null);
+      else if (flow.status === STATUS.REVIEWING) cancelDraft();
+      else {
+        setVoiceFeedback("There is nothing to cancel.");
+        speakMessage("There is nothing to cancel.");
+        return;
+      }
+      setVoiceFeedback("Cancelled. No changes were made.");
+      speakMessage("Cancelled. No changes were made.");
+      return;
+    }
+
+    if (flow.status === STATUS.REVIEWING && flow.draft) {
+      const spokenAmount = parseAmountCorrection(text);
+      if (spokenAmount) return correctDraftAmount(spokenAmount);
+    }
+
+    const uiAction = resolveVoiceCommand(text);
+    if (uiAction.type === "help") {
+      const help = "You can open a section, search for an item, type a value into a labeled field, or say click followed by a button name. I will ask before activating buttons. Say help to hear this again.";
+      setVoiceFeedback(help);
+      speakMessage(help);
+      return;
+    }
+    if (uiAction.type === "navigate") {
+      navigate(uiAction.path);
+      const routeName = uiAction.path === "/" ? "overview" : uiAction.path.slice(1).replaceAll("-", " ");
+      setVoiceFeedback(`Opening ${routeName}.`);
+      speakMessage(`Opening ${routeName}.`);
+      return;
+    }
+    if (uiAction.type === "back") {
+      navigate(-1);
+      setVoiceFeedback("Going back.");
+      speakMessage("Going back.");
+      return;
+    }
+    if (uiAction.type === "fill" || uiAction.type === "scroll") {
+      const done = executeVoiceCommand(uiAction);
+      const response = done ? (uiAction.type === "fill" ? "Updated." : "Done.") : "I couldn't update that control.";
+      setVoiceFeedback(response);
+      speakMessage(response);
+      return;
+    }
+    if (uiAction.type === "confirm-click") {
+      setPendingVoiceAction(uiAction);
+      const prompt = `I found ${uiAction.name}. Say yes to activate it, or no to cancel.`;
+      setVoiceFeedback(prompt);
+      speakMessage(prompt);
+      return;
+    }
+    if (uiAction.type === "ambiguous") {
+      setVoiceFeedback(uiAction.message);
+      speakMessage(uiAction.message);
+      return;
+    }
+
     inFlight.current = true;
     setNotice("");
+    setVoiceFeedback("");
     setTtsNotice("");
     dispatch({ type: "SUBMIT", text });
     try {
@@ -383,6 +478,26 @@ function WorkspaceShell() {
     mutedRef.current = next;
     setVoiceMuted(next);
     if (next) speaker.cancel();
+  }
+
+  async function correctDraftAmount(spoken) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    let reply = "I couldn't understand that amount. Say it again, for example: make it six hundred.";
+    try {
+      // "expense <amount>" reuses the server's number-word parser without a customer.
+      const parsed = await interpretText(`expense ${spoken}`, { inputLanguage: voiceInputLocale });
+      if (parsed.action === "transaction" && parsed.kind === "expense") {
+        editDraft("amountText", Number(parsed.amount).toFixed(2));
+        reply = `Changed to ${spokenRupees(parsed.amount)}. Say yes to save, or no to cancel.`;
+      }
+    } catch (err) {
+      reply = err.message;
+    } finally {
+      inFlight.current = false;
+    }
+    setVoiceFeedback(reply);
+    speakMessage(reply);
   }
 
   function editDraft(field, value) {
@@ -703,55 +818,63 @@ function WorkspaceShell() {
         </div>
 
         <nav>
-          <button className={tab === "overview" ? "active" : ""} onClick={() => navigate("/")}>
+          <button data-voice-route="/" className={tab === "overview" ? "active" : ""} onClick={() => navigate("/")}>
             <Activity size={18} /> {t("navigation:overview")}
           </button>
           <button
+            data-voice-route="/billing"
             className={tab === "billing" ? "active" : ""}
             onClick={() => navigate("/billing")}
           >
             <ShoppingCart size={18} /> {t("navigation:billing")}
           </button>
-          <button className={tab === "sales" ? "active" : ""} onClick={() => navigate("/sales")}>
+          <button data-voice-route="/sales" className={tab === "sales" ? "active" : ""} onClick={() => navigate("/sales")}>
             <Receipt size={18} /> {t("navigation:sales")}
           </button>
           <button
+            data-voice-route="/customers"
             className={tab === "customers" ? "active" : ""}
             onClick={() => navigate("/customers")}
           >
             <Users size={18} /> {t("navigation:customers")}
           </button>
           <button
+            data-voice-route="/households"
             className={tab === "households" ? "active" : ""}
             onClick={() => navigate("/households")}
           >
             <Home size={18} /> {t("navigation:households")}
           </button>
           <button
+            data-voice-route="/products"
             className={tab === "products" ? "active" : ""}
             onClick={() => navigate("/products")}
           >
             <Package size={18} /> {t("navigation:products")}
           </button>
           <button
+            data-voice-route="/inventory"
             className={tab === "inventory" ? "active" : ""}
             onClick={() => navigate("/inventory")}
           >
             <Boxes size={18} /> {t("navigation:inventory")}
           </button>
           <button
+            data-voice-route="/stock-arrivals"
             className={tab === "stock-arrivals" ? "active" : ""}
             onClick={() => navigate("/stock-arrivals")}
           >
             <Truck size={18} /> {t("navigation:stockArrivals")}
           </button>
           <button
+            data-voice-route="/transactions"
             className={tab === "transactions" ? "active" : ""}
             onClick={() => navigate("/transactions")}
           >
             <Receipt size={18} /> {t("navigation:transactions")}
           </button>
           <button
+            data-voice-route="/settings"
             className={tab === "settings" ? "active" : ""}
             onClick={() => navigate("/settings")}
           >
@@ -793,6 +916,18 @@ function WorkspaceShell() {
             {t("common:workspace")} <span>/</span> {currentTabTitle}
           </div>
           <div className="top-actions">
+            <button
+              type="button"
+              className={`voice-global-button${listening ? " listening" : ""}`}
+              onClick={toggleListening}
+              disabled={!voiceSupported}
+              aria-label={t("voice:askByVoice")}
+              aria-pressed={listening}
+              title={listening ? t("voice:stopVoiceAria") : t("voice:startVoiceAria")}
+            >
+              {listening ? <MicOff size={17} /> : <Mic size={17} />}
+              <span>{listening ? t("voice:listening") : t("voice:askByVoice")}</span>
+            </button>
             <span className="today-label">{formatDateIST(new Date(), displayLocale)}</span>
             {dataState === "synced" ? (
               <div className="status-pill">
@@ -809,6 +944,13 @@ function WorkspaceShell() {
             )}
           </div>
         </header>
+
+        {(voiceFeedback || (voiceError && tab !== "overview")) && (
+          <div className="global-voice-feedback" role="status">
+            <span>{voiceFeedback || voiceError}</span>
+            {pendingVoiceAction && <small>{t("voice:confirmVoiceAction")}</small>}
+          </div>
+        )}
 
         <div className="content">
           {dataState === "offline" && (
