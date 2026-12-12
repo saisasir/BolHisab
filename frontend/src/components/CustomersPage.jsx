@@ -470,16 +470,6 @@ export default function CustomersPage({
               />
             </label>
             <label>
-              <small>{t("customers:accountTypeLabel")}</small>
-              <select
-                value={newForm.account_type}
-                onChange={(e) => setNewForm({ ...newForm, account_type: e.target.value })}
-              >
-                <option value="individual">{t("customers:accountTypeIndividual")}</option>
-                <option value="household">{t("customers:accountTypeHousehold")}</option>
-              </select>
-            </label>
-            <label>
               <small>{t("customers:addressLabel")}</small>
               <input
                 value={newForm.address}
