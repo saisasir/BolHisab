@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.core.money import to_paise
 from app.i18n import resolve_locale, translate
+from app.services.number_words import replace_number_words
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -197,7 +198,7 @@ def normalize_command_text(text: str) -> str:
                 replaced = chr(ord("0") + (code - base))
                 break
         chars.append(replaced)
-    return "".join(chars)
+    return replace_number_words("".join(chars))
 
 
 @dataclass(frozen=True)

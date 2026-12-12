@@ -18,3 +18,10 @@ coverage/
 .ruff_cache/
 .hypothesis/
 .benchmarks/
+
+# local scratch / generated
+graphify-out/
+bolhisab-v2-prototype.html
+frontend/screenshots/
+frontend/e2e/probe-buttons.spec.js
+frontend/probe.config.js
