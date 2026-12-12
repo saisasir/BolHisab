@@ -75,7 +75,7 @@ import {
 import { browserSpeaker, spokenRupees } from "./speech";
 import { createVoiceSession } from "./voice";
 import { executeVoiceCommand, resolveVoiceCommand } from "./voiceCommands";
-import { parseAmountCorrection } from "./draftCorrection";
+import { parseAmountCorrection, parseQuantityCorrection } from "./draftCorrection";
 
 const EXAMPLES = ['"Ramesh credit 500"', '"Ramesh paid 300"', '"Record 250 expense for vegetables"'];
 
@@ -310,6 +310,10 @@ function WorkspaceShell() {
       return;
     }
 
+    if (saleDraft) {
+      const correction = parseQuantityCorrection(text, saleDraft.items);
+      if (correction) return correctSaleQuantity(correction);
+    }
     if (flow.status === STATUS.REVIEWING && flow.draft) {
       const spokenAmount = parseAmountCorrection(text);
       if (spokenAmount) return correctDraftAmount(spokenAmount);
@@ -478,6 +482,41 @@ function WorkspaceShell() {
     mutedRef.current = next;
     setVoiceMuted(next);
     if (next) speaker.cancel();
+  }
+
+  async function correctSaleQuantity(correction) {
+    if (inFlight.current) return;
+    const say = (reply) => {
+      setVoiceFeedback(reply);
+      speakMessage(reply);
+    };
+    if (correction.error) {
+      say("Which item? Say, for example: make rice two kilos.");
+      return;
+    }
+    const item = saleDraft.items[correction.index];
+    if (correction.unit && correction.unit !== String(item.unit_code).toLowerCase()) {
+      say(`${item.product_name} is sold in ${item.unit_code}. Say the quantity in ${item.unit_code}.`);
+      return;
+    }
+    inFlight.current = true;
+    let reply = "I couldn't understand that quantity. Say it again, for example: make rice two kilos.";
+    try {
+      const parsed = await interpretText(`expense ${correction.phrase}`, { inputLanguage: voiceInputLocale });
+      if (parsed.action === "transaction" && parsed.kind === "expense" && Number(parsed.amount) > 0) {
+        const quantity = String(Number(parsed.amount));
+        setSaleDraft((prev) => ({
+          ...prev,
+          items: prev.items.map((it, i) => (i === correction.index ? { ...it, quantity } : it)),
+        }));
+        reply = `Changed ${item.product_name} to ${quantity} ${item.unit_code}. Say yes to save, or no to cancel.`;
+      }
+    } catch (err) {
+      reply = err.message;
+    } finally {
+      inFlight.current = false;
+    }
+    say(reply);
   }
 
   async function correctDraftAmount(spoken) {
