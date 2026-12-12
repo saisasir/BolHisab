@@ -54,6 +54,7 @@ def _serialize_movement(row: dict[str, Any]) -> dict[str, Any]:
         "product_id": int(row["product_id"]),
         "product_name": str(row["product_name"]),
         "product_code": str(row["product_code"]),
+        "product_status": str(row["product_status"]),
         "movement_type": str(row["movement_type"]),
         "direction": str(row["direction"]),
         "quantity_milli": int(row["quantity_milli"]),

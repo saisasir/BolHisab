@@ -519,6 +519,7 @@ def list_movements(
             StockMovement.product_id,
             Product.name.label("product_name"),
             Product.product_code,
+            Product.status.label("product_status"),
             StockMovement.movement_type,
             StockMovement.direction,
             StockMovement.quantity_milli,

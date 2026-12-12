@@ -278,7 +278,11 @@ export default function StockArrivalsPage({ money, locale, onInventoryChanged })
           <p className="empty-state">No stock arrivals recorded yet.</p>
         ) : (
           <div className="list">
-            {arrivals.map((arr) => (
+            {arrivals.map((arr) => {
+              const original = arr.reverses_arrival_id
+                ? arrivals.find((a) => a.id === arr.reverses_arrival_id)
+                : null;
+              return (
               <div key={arr.id} className="list-row">
                 <div className="row-main">
                   <b>
@@ -290,10 +294,13 @@ export default function StockArrivalsPage({ money, locale, onInventoryChanged })
                           : "status-pill paid-pill"
                       }
                     >
-                      {arr.status}
+                      {arr.reverses_arrival_id ? "reversal" : arr.status}
                     </span>
                   </b>
                   <small>
+                    {arr.reverses_arrival_id
+                      ? `Cancels ${original ? original.reference_id : "an earlier arrival"} · `
+                      : ""}
                     {formatDateIST(arr.arrival_date, locale)}
                     {arr.supplier_reference ? ` · ${arr.supplier_reference}` : ""}
                     {arr.invoice_number ? ` · Inv ${arr.invoice_number}` : ""}
@@ -314,7 +321,8 @@ export default function StockArrivalsPage({ money, locale, onInventoryChanged })
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

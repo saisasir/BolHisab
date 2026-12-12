@@ -389,7 +389,10 @@ export default function InventoryPage({ money, locale, onInventoryChanged }) {
                     <td>
                       <code>{m.reference_id}</code>
                     </td>
-                    <td>{m.product_name}</td>
+                    <td>
+                      {m.product_name}
+                      {m.product_status && m.product_status !== "active" ? " (inactive)" : ""}
+                    </td>
                     <td>{m.movement_type}</td>
                     <td>
                       {m.quantity} {m.unit_code}

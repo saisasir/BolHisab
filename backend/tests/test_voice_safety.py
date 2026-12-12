@@ -86,3 +86,16 @@ def test_repeated_save_with_same_key_writes_once(store):
     assert first.json()["balance"] == second.json()["balance"] == 100
     changed = client.post("/api/v1/transactions", headers=headers, json={**body, "amount": 999})
     assert changed.status_code == 409
+
+
+def test_stock_history_marks_inactive_products(store):
+    client, headers = store
+    rows = client.get("/api/v1/inventory/movements", headers=headers).json()
+    rice = next(r for r in rows if r["product_name"] == "Rice")
+    assert rice["product_status"] == "active"
+    pid = rice["product_id"]
+    assert client.patch(
+        f"/api/v1/products/{pid}", headers=headers, json={"status": "inactive"}
+    ).status_code == 200
+    rows = client.get("/api/v1/inventory/movements", headers=headers).json()
+    assert next(r for r in rows if r["product_id"] == pid)["product_status"] == "inactive"

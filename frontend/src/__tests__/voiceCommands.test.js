@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { resolveVoiceCommand, executeVoiceCommand } from "../voiceCommands.js";
+import { resolveVoiceCommand, executeVoiceCommand, normalizeSpokenEmail } from "../voiceCommands.js";
 
 beforeEach(() => {
   document.body.innerHTML = `
@@ -31,8 +31,20 @@ describe("resolveVoiceCommand", () => {
     expect(resolveVoiceCommand("click nothing").type).toBe("ambiguous");
   });
 
+  it("says so when the page has no search box instead of guessing", () => {
+    document.body.innerHTML = "<button>Save</button>";
+    const action = resolveVoiceCommand("Search for Ramesh.");
+    expect(action.type).toBe("ambiguous");
+    expect(action.message).toMatch(/no search box/);
+  });
+
   it("routes known section names", () => {
     expect(resolveVoiceCommand("Open customers")).toEqual({ type: "navigate", path: "/customers" });
+    for (const phrase of ["Open customer's.", "open customer", "go to the customers page", "show sale", "open stock arrival"]) {
+      expect(resolveVoiceCommand(phrase).type).toBe("navigate");
+    }
+    expect(resolveVoiceCommand("open customers").path).toBe("/customers");
+    expect(resolveVoiceCommand("open sale").path).toBe("/sales");
   });
 });
 
@@ -46,5 +58,21 @@ describe("executeVoiceCommand", () => {
     click.element.addEventListener("click", () => (clicked = true));
     expect(executeVoiceCommand({ ...click, type: "click" })).toBe(true);
     expect(clicked).toBe(true);
+  });
+});
+
+describe("spoken email", () => {
+  it("turns spoken punctuation into an address", () => {
+    expect(normalizeSpokenEmail("super at the rate living dot AI")).toBe("super@living.ai");
+    expect(normalizeSpokenEmail("ramesh underscore shop at gmail dot com")).toBe("ramesh_shop@gmail.com");
+    expect(normalizeSpokenEmail("Asha@Shop.in")).toBe("asha@shop.in");
+  });
+
+  it("is applied when filling an email field but not a name field", () => {
+    document.body.innerHTML = '<label>Email <input type="email" id="e" /></label><label>Name <input id="n" /></label>';
+    executeVoiceCommand(resolveVoiceCommand("type super at the rate living dot ai into email"));
+    expect(document.getElementById("e").value).toBe("super@living.ai");
+    executeVoiceCommand(resolveVoiceCommand("type Asha at home into name"));
+    expect(document.getElementById("n").value).toBe("Asha at home");
   });
 });

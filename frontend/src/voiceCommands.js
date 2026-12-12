@@ -58,7 +58,29 @@ function findField(root, query) {
   return { ambiguous: partial.length > 1 || exact.length > 1, count: partial.length || exact.length };
 }
 
+/** "super at the rate living dot ai" -> "super@living.ai" */
+export function normalizeSpokenEmail(value) {
+  let text = String(value).trim().toLocaleLowerCase();
+  if (!text.includes("@")) {
+    text = text.replace(/\s+at the rate(?: of)?\s+/, "@");
+    if (!text.includes("@") && /\sdot\s/.test(text)) text = text.replace(/\s+at\s+(?=\S+\s+dot\s)/, "@");
+  }
+  return text
+    .replace(/\s+dot\s+/g, ".")
+    .replace(/\s+underscore\s+/g, "_")
+    .replace(/\s+(?:dash|hyphen)\s+/g, "-")
+    .replace(/\s+/g, "");
+}
+
+function isEmailField(element) {
+  return (
+    element.type === "email" ||
+    /email/i.test(`${element.name} ${element.id} ${element.getAttribute("aria-label") || ""} ${element.autocomplete || ""}`)
+  );
+}
+
 function setValue(element, value) {
+  if (element.tagName === "INPUT" && isEmailField(element)) value = normalizeSpokenEmail(value);
   if (element.tagName === "SELECT") {
     const option = [...element.options].find((item) => norm(item.label || item.textContent) === norm(value));
     if (!option) return false;
@@ -93,8 +115,13 @@ export function resolveVoiceCommand(command, root = globalThis.document) {
   if (/^(go back|back)$/.test(lower)) return { type: "back" };
   const routeMatch = text.match(/^(?:go to|open|show|take me to|navigate to)\s+(.+)$/i);
   if (routeMatch) {
-    const target = norm(routeMatch[1]);
-    const match = ROUTES.find((route) => route.names.includes(target));
+    const target = norm(routeMatch[1])
+      .replace(/^the\s+/, "")
+      .replace(/\s+(?:page|tab|screen|section)$/, "")
+      .replace(/['\u2019]s$/, "");
+    const match = ROUTES.find((route) =>
+      route.names.some((name) => name === target || `${name}s` === target || name === `${target}s`)
+    );
     if (match) return { type: "navigate", path: match.path };
     const localized = [...root.querySelectorAll("[data-voice-route]")]
       .filter(visible)
@@ -110,7 +137,12 @@ export function resolveVoiceCommand(command, root = globalThis.document) {
       .filter(visible)
       .filter((el) => /search|filter/i.test(`${el.getAttribute("aria-label")} ${el.placeholder}`));
     if (candidates.length === 1) return { type: "fill", element: candidates[0], value: searchMatch[1] };
-    return { type: candidates.length ? "ambiguous" : "unhandled", message: "I couldn't identify one search box." };
+    return {
+      type: "ambiguous",
+      message: candidates.length
+        ? "I found more than one search box. Say the full field label."
+        : "There is no search box on this page. Say open customers, products or sales first.",
+    };
   }
 
   const fillMatch = text.match(/^(?:type|enter|fill|write)\s+(.+?)\s+(?:in|into)\s+(.+)$/i);
