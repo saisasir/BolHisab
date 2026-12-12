@@ -48,6 +48,10 @@ CREDIT_WORDS = (
     "raayandi",
     "kalapandi",
     "sarukulu",
+    "appu",
+    "aruvu",
+    "అప్పు",
+    "అరువు",
     "ఉధార్",
     "తీసుకున్నాడు",
     "తీసుకుంది",
@@ -71,6 +75,11 @@ PAYMENT_WORDS = (
     "collected",
     "gave",
     "jama",
+    "mile",
+    "wapas",
+    "vapas",
+    "wapis",
+    "vapis",
     "diya",
     "diye",
     "chukta",
@@ -108,11 +117,30 @@ BALANCE_WORDS = (
     "हिसाब",
     "bakaya",
     "hisab",
+    "hisaab",
+    "baki",
+    "baaki",
+    "बाकी",
     "బాకీ",
     "బ్యాలెన్స్",
     "లెక్క",
 )
-SUMMARY_PHRASES = ("summary", "today's report", "sales report")
+SUMMARY_PHRASES = (
+    "summary",
+    "today's report",
+    "sales report",
+    "today's sales",
+    "todays sales",
+    "aaj ka hisab",
+    "aaj ka hisaab",
+    "aaj ki bikri",
+    "aaj ki sale",
+    "आज का हिसाब",
+    "आज की बिक्री",
+    "ఈ రోజు అమ్మకాలు",
+    "ఈరోజు అమ్మకాలు",
+)
+STRONG_EXPENSE_WORDS = ("kharcha", "kharch", "खर्च", "ఖర్చు")
 HOW_MUCH = "how much"
 
 KIND_WORDS = set(CREDIT_WORDS) | set(PAYMENT_WORDS) | set(EXPENSE_WORDS) | set(BALANCE_WORDS)
@@ -154,6 +182,7 @@ FILLER_WORDS = (
         "today", "today's", "this", "who", "it", "that", "ke", "mein", "se", "ne", "ko",
         "ki", "ka", "lo", "ku", "cheyyandi", "account", "khata", "khate", "के", "खाते",
         "में", "ने", "का", "को", "से", "ఖాతాలో", "ఖాతాకు", "ఖాతా",
+        "కి", "కు", "నుండి", "దగ్గర", "తో", "nundi", "daggara",
     }
     | CURRENCY_WORDS
     | COMMAND_WORDS
@@ -513,6 +542,8 @@ def _classify_kinds(lower: str, text: str, matches: list[str]) -> list[str]:
             raw = ["credit"]
     if matches:
         return [k for k in raw if k != "expense"]
+    if len(raw) > 1 and "expense" in raw and _has_any(lower, STRONG_EXPENSE_WORDS):
+        return ["expense"]
     if ("credit" in raw or "payment" in raw) and _extract_new_name(text) is not None:
         return [k for k in raw if k != "expense"]
     return [k for k in raw if k == "expense"]
@@ -593,6 +624,9 @@ def interpret(
         if name is None:
             return Clarify(message=translate(locale, "clarify_who"), message_key="clarify_who")
         return Draft(kind, amount, name, True, _default_note(kind))
+
+    if not matches and _has_any(lower, SUMMARY_PHRASES):
+        return SummaryQuery()
 
     if _has_any(lower, BALANCE_WORDS):
         if not matches:

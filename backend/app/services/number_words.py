@@ -62,6 +62,7 @@ _TELUGU_MULT = {
     "లక్ష": 100000, "లక్షలు": 100000,
 }
 
+_DIGITS = re.compile(r"\d+(?:\.\d+)?")
 _UNITS = _ENGLISH | _HINDI | _TELUGU
 _MULTS = _ENGLISH_MULT | _HINDI_MULT | _TELUGU_MULT
 _ENGLISH_WORDS = set(_ENGLISH) | set(_ENGLISH_MULT)
@@ -147,7 +148,8 @@ def _read_run(cores: list[str], i: int) -> tuple[int, Decimal, list[str]] | None
         ok = True
         for part in parts:
             cat = _category(part)
-            if cat is None and part.isdigit() and j + 1 < len(cores) and cores[j + 1] in _MULTS:
+            followed_by_mult = j + 1 < len(cores) and cores[j + 1] in _MULTS
+            if cat is None and followed_by_mult and _DIGITS.fullmatch(part):
                 cat = ("u", Decimal(part))
             if cat is None:
                 ok = False
@@ -179,7 +181,7 @@ def _read_run(cores: list[str], i: int) -> tuple[int, Decimal, list[str]] | None
 
 
 def _accept(cores: list[str], i: int, j: int, words: list[str]) -> bool:
-    if len(words) > 1 or words[0].isdigit():
+    if len(words) > 1 or _DIGITS.fullmatch(words[0]):
         return True
     if words[0] in _ENGLISH_WORDS:
         return True
