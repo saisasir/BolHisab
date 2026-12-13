@@ -437,6 +437,46 @@ describe("spoken correction and confirmation", () => {
     expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
   });
 
+  it("tapping a name option re-runs the original command with the full name", async () => {
+    let calls = 0;
+    const seen = installFetch({
+      "POST /api/v1/interpret": () => {
+        calls += 1;
+        return json(
+          calls === 1
+            ? { action: "clarify", message: "Did you mean Ramesh Kumar? Tap the name, or say the full name.", options: ["Ramesh Kumar"] }
+            : { ...INTERPRET_CREDIT, kind: "payment", customer: "Ramesh Kumar", amount: 300 }
+        );
+      },
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh paid 300");
+    fireEvent.click(await screen.findByRole("button", { name: "Ramesh Kumar" }));
+    await waitFor(() => expect(countCalls(seen, "POST /api/v1/interpret")).toBe(2));
+    expect(seen.filter((c) => c.key === "POST /api/v1/interpret")[1].body.text).toBe("Ramesh Kumar paid 300");
+  });
+
+  it("tapping '5 rupees' re-runs the command with the unit added", async () => {
+    let calls = 0;
+    const seen = installFetch({
+      "POST /api/v1/interpret": () => {
+        calls += 1;
+        return json(
+          calls === 1
+            ? { action: "clarify", message: "What does 5 mean? 5 rupees, 5 kilograms or 5 packets?", options: ["5 rupees", "5 kg"] }
+            : INTERPRET_CREDIT
+        );
+      },
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Suresh bought 5");
+    fireEvent.click(await screen.findByRole("button", { name: "5 rupees" }));
+    await waitFor(() => expect(countCalls(seen, "POST /api/v1/interpret")).toBe(2));
+    expect(seen.filter((c) => c.key === "POST /api/v1/interpret")[1].body.text).toBe("Suresh bought 5 rupees");
+  });
+
   it("'no' discards the draft without saving", async () => {
     const calls = installFetch();
     render(<App />);

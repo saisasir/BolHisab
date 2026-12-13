@@ -168,6 +168,7 @@ function WorkspaceShell() {
   const [storageMode, setStorageMode] = useState("persistent");
   const [flow, dispatch] = useReducer(reviewReducer, undefined, initialState);
   const [command, setCommand] = useState("");
+  const lastCommand = useRef("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [voiceFeedback, setVoiceFeedback] = useState("");
@@ -270,9 +271,35 @@ function WorkspaceShell() {
     }
   }
 
+  // Pressing an option chip re-runs the last real command with the chosen value filled in.
+  function chooseOption(option, answer) {
+    const original = lastCommand.current;
+    const message = answer?.message || "";
+    if (original && /more than one customer|did you mean/i.test(message)) {
+      const name = option.replace(/\s*\(.*\)\s*$/, "").trim();
+      const first = name.split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const word = new RegExp(`\\b${first}\\b`, "i");
+      if (!original.toLowerCase().includes(name.toLowerCase()) && word.test(original)) {
+        const next = original.replace(word, name);
+        setCommand(next);
+        return submitCommand(next);
+      }
+    }
+    if (original && /^what does/i.test(message)) {
+      const unit = option.replace(/[\d.\s]+/, "").trim();
+      if (unit) {
+        const next = `${original.replace(/[.!?]+$/, "")} ${unit}`;
+        setCommand(next);
+        return submitCommand(next);
+      }
+    }
+    setCommand(option);
+  }
+
   async function submitCommand(raw) {
     const text = String(raw ?? "").trim();
     if (!text || inFlight.current) return;
+    if (!/^(yes|no|cancel|never mind|nevermind)\b/i.test(text)) lastCommand.current = text;
 
     const lowerText = text.toLocaleLowerCase().replace(/[.!?]+$/, "");
     if (pendingVoiceAction && /^(yes|yes please|confirm|do it|go ahead)$/.test(lowerText)) {
@@ -1302,7 +1329,7 @@ function WorkspaceShell() {
               )}
 
               {flow.answer && (
-                <AnswerCard answer={flow.answer} money={money} onChoose={setCommand} />
+                <AnswerCard answer={flow.answer} money={money} onChoose={(option) => chooseOption(option, flow.answer)} />
               )}
             </>
           )}
