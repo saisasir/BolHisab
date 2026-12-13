@@ -124,7 +124,7 @@ def _seed_demo_data(conn: Connection, store_id: int) -> None:
                     "(store_id, customer_id, kind, transaction_type, amount_paise, note, "
                     "reference_id, is_reversed, created_at) "
                     "VALUES (:store_id, :customer_id, :kind, :transaction_type, :amount_paise, "
-                    ":note, :reference_id, 0, :created_at) "
+                    ":note, :reference_id, :reversed, :created_at) "
                     "RETURNING id"
                 ),
                 {
@@ -136,6 +136,7 @@ def _seed_demo_data(conn: Connection, store_id: int) -> None:
                     "note": note,
                     "reference_id": ref_id,
                     "created_at": now_str,
+                    "reversed": False,
                 },
             ).scalar_one()
         )
@@ -174,7 +175,7 @@ def _insert_default_store(conn: Connection) -> int:
                 "(name, owner_name, phone, address, gstin, upi_vpa, "
                 "default_display_language, default_voice_input_language, "
                 "default_voice_response_language, settings_json, is_active, created_at) "
-                "VALUES (:name, :owner_name, '', '', '', '', :dl, :vil, :vrl, '{}', 1, "
+                "VALUES (:name, :owner_name, '', '', '', '', :dl, :vil, :vrl, '{}', :active, "
                 ":created_at) RETURNING id"
             ),
             {
@@ -184,6 +185,7 @@ def _insert_default_store(conn: Connection) -> int:
                 "vil": DEFAULT_VOICE_INPUT_LANGUAGE,
                 "vrl": DEFAULT_VOICE_RESPONSE_LANGUAGE,
                 "created_at": now_str,
+                "active": True,
             },
         ).scalar_one()
     )
@@ -306,7 +308,7 @@ def _migrate_legacy_sqlite(
                 "(id, store_id, customer_id, kind, transaction_type, amount_paise, note, "
                 "reference_id, is_reversed, created_at) "
                 "VALUES (:id, :store_id, :customer_id, :kind, :transaction_type, :amount_paise, "
-                ":note, :reference_id, 0, :created_at)"
+                ":note, :reference_id, :reversed, :created_at)"
             ),
             {
                 "id": item["id"],
@@ -318,6 +320,7 @@ def _migrate_legacy_sqlite(
                 "note": item["note"],
                 "reference_id": ref_id,
                 "created_at": item["created_at"],
+                "reversed": False,
             },
         )
         kind_str = str(item["kind"])
