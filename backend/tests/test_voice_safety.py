@@ -99,3 +99,27 @@ def test_stock_history_marks_inactive_products(store):
     ).status_code == 200
     rows = client.get("/api/v1/inventory/movements", headers=headers).json()
     assert next(r for r in rows if r["product_id"] == pid)["product_status"] == "inactive"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Mahesh Gupta bought 5", "Dinesh took 3", "Dinesh bought five", "Dinesh khareeda 5"],
+)
+def test_bare_number_with_buy_verb_asks_what_it_means(store, text):
+    out = _say(store, text)
+    assert out["action"] == "clarify", out
+    assert "mean" in out["message"].lower()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Dinesh bought 500 rupees",
+        "Dinesh credit 500",
+        "Dinesh udhaar paanch sau",
+        "Dinesh bought 5 rupees",
+    ],
+)
+def test_explicit_rupees_still_make_a_draft(store, text):
+    out = _say(store, text)
+    assert out["action"] == "transaction", out

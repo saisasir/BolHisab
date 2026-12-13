@@ -561,6 +561,23 @@ def _is_quantity_not_money(lower: str) -> bool:
     return not _has_any(lower, explicit_money)
 
 
+# Words that make a bare number mean rupees ("Suresh credit 500"), unlike "Suresh bought 5".
+EXPLICIT_MONEY_WORDS = (
+    ("credit", "udhaar", "udhar", "udhari", "owes", "appu", "aruvu")
+    + ("అప్పు", "అరువు", "उधार", "उधारी")
+    + tuple(CURRENCY_WORDS)
+    + ("expense", "spent")
+    + STRONG_EXPENSE_WORDS
+)
+
+
+def _is_ambiguous_bare_number(lower: str) -> bool:
+    """True for "Suresh bought 5": buy verb plus bare number, so rupees vs quantity is unknown."""
+    if not _has_any(lower, BUY_SALE_VERBS):
+        return False
+    return not _has_any(lower, EXPLICIT_MONEY_WORDS + tuple(PAYMENT_WORDS))
+
+
 def _amount_clarify(amounts: list[Decimal], locale: str) -> Clarify:
     listed = ", ".join(f"{a:,.2f}" for a in amounts)
     return Clarify(
@@ -1381,6 +1398,14 @@ def interpret_with_entities(
                 message=translate(locale, "clarify_unknown_product"),
                 options=[],
                 message_key="clarify_unknown_product",
+            )
+
+        if _is_ambiguous_bare_number(lower):
+            return Clarify(
+                message=translate(locale, "clarify_ambiguous_number", number=f"{amount:g}"),
+                options=[f"{amount:g} rupees", f"{amount:g} kg", f"{amount:g} packets"],
+                message_key="clarify_ambiguous_number",
+                message_params={"number": f"{amount:g}"},
             )
 
         known_hits = [m.matched_text for m in mentions]

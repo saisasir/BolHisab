@@ -19,6 +19,7 @@
   "clarify_multi_amount": "I heard more than one amount: {amounts}. Which amount should I use?",
   "clarify_decimal": "Please say an amount with up to two decimal places, for example 250.50.",
   "clarify_unknown_purpose": "I heard an amount but not what it is for. Try one of these.",
+  "clarify_ambiguous_number": "What does {number} mean? {number} rupees, {number} kilograms or {number} packets? Please say it again with the unit.",
   "clarify_unknown_product": "I could not find that product in your catalogue. Check the name or add it first.",
   "clarify_ambiguous_kind": "Should this be {kinds}? Please say which one.",
   "clarify_multi_customer": "I found more than one customer: {customers}. Which one do you mean?",

@@ -91,6 +91,16 @@ describe("review flow transitions", () => {
     expect(state.draft.idempotencyKey).toBe("key-0002");
   });
 
+  it("editing the customer name drops the old customer id", () => {
+    const start = reviewing();
+    const withId = { ...start, draft: { ...start.draft, customerId: 7 } };
+    const renamed = run([{ type: "EDIT", field: "customer", value: "Dinesh", key: "k2" }], withId);
+    expect(renamed.draft.customer).toBe("Dinesh");
+    expect(renamed.draft.customerId).toBeNull();
+    const same = run([{ type: "EDIT", field: "customer", value: withId.draft.customer, key: "k3" }], withId);
+    expect(same.draft.customerId).toBe(7);
+  });
+
   it("CANCEL discards the draft with the exact message", () => {
     const state = run([{ type: "CANCEL" }], reviewing());
     expect(state.status).toBe(STATUS.IDLE);

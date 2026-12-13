@@ -170,10 +170,10 @@ export function reviewReducer(state, event) {
     case "EDIT": {
       if (state.status !== STATUS.REVIEWING || !state.draft) return state;
       if (!EDITABLE_FIELDS.includes(event.field)) return state;
-      return {
-        ...state,
-        draft: { ...state.draft, [event.field]: event.value, idempotencyKey: event.key },
-      };
+      const draft = { ...state.draft, [event.field]: event.value, idempotencyKey: event.key };
+      // A new typed name must not keep the old customer's id; the server then resolves the name.
+      if (event.field === "customer" && event.value !== state.draft.customer) draft.customerId = null;
+      return { ...state, draft };
     }
 
     case "CANCEL":
