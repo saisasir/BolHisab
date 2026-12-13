@@ -407,6 +407,36 @@ describe("spoken correction and confirmation", () => {
     expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
   });
 
+  it("'the customer is Suresh' switches to that saved customer and saves under their id", async () => {
+    const calls = installFetch({
+      "GET /api/v1/customers": () =>
+        json([...CUSTOMERS, { id: 2, name: "Suresh", phone: "", balance: 0 }]),
+    });
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+    await speakCommand("no, the customer is Suresh");
+    await waitFor(() => expect(screen.getByDisplayValue("Suresh")).toBeTruthy());
+    await speakCommand("yes");
+    await waitFor(() => expect(countCalls(calls, "POST /api/v1/transactions")).toBe(1));
+    const save = calls.find((c) => c.key === "POST /api/v1/transactions");
+    expect(save.body.customer).toBe("Suresh");
+    expect(save.body.customer_id).toBe(2);
+  });
+
+  it("an unknown customer name changes nothing", async () => {
+    const calls = installFetch();
+    render(<App />);
+    await waitForSynced();
+    await speakCommand("Ramesh credit 500");
+    await waitFor(() => screen.getByRole("button", { name: /Confirm & save/ }));
+    await speakCommand("the customer is Zed");
+    await waitFor(() => expect(screen.getByText(/don't know a customer named Zed/)).toBeTruthy());
+    expect(screen.getByDisplayValue("Ramesh")).toBeTruthy();
+    expect(countCalls(calls, "POST /api/v1/transactions")).toBe(0);
+  });
+
   it("'no' discards the draft without saving", async () => {
     const calls = installFetch();
     render(<App />);

@@ -603,6 +603,76 @@ describe("Phase 4 Frontend: POS Billing, Checkout, History, Refunds, RBAC & Voic
     expect(Number(saleBodies[0].items[0].quantity)).toBe(2);
   });
 
+  it("spoken payment correction sets cash, refuses more than the bill, and saves the split", async () => {
+    let amount = 100;
+    const saleBodies = [];
+    const draft = {
+      action: "sale_draft",
+      items: [
+        {
+          product_id: 10, product_name: "Basmati Rice", product_code: "PROD-0001", quantity: 2,
+          unit_id: 1, unit_code: "kg", unit_name: "Kilogram", selling_price: 200,
+          primary_unit_code: "kg", line_discount: 0, line_total: 400,
+        },
+      ],
+      customer_id: 1, customer_name: "Ramesh Kumar", payments: [], discount: 0,
+      estimated_total: 400, estimated_credit: 400, notes: "Voice POS sale",
+      message: "Review sale", requires_confirmation: true, transcript: "Ramesh bought two kg Basmati Rice",
+    };
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init = {}) => {
+      const path = new URL(url, "http://localhost").pathname;
+      const method = (init.method || "GET").toUpperCase();
+      if (path === "/api/v1/auth/me") return json(makeUser("cashier"));
+      if (path === "/api/v1/stores") return json([{ id: 1, name: "Lakshmi Kirana", role: "cashier" }]);
+      if (path === "/health") return json({ status: "ok", storage_mode: "persistent" });
+      if (path === "/api/v1/dashboard") return json({ total_outstanding: 0, collected_today: 0, credit_today: 0, expenses_today: 0 });
+      if (path === "/api/v1/transactions") return json([]);
+      if (path === "/api/v1/products") return json({ items: PRODUCTS, total: 1 });
+      if (path === "/api/v1/units") return json(UNITS);
+      if (path === "/api/v1/customers") return json(CUSTOMERS);
+      if (path === "/api/v1/households") return json({ items: HOUSEHOLDS, total: 1 });
+      if (path === "/api/v1/interpret" && method === "POST") {
+        const body = JSON.parse(init.body);
+        return json(
+          body.text.startsWith("expense")
+            ? { action: "transaction", kind: "expense", amount, customer: null, note: "", message: "x" }
+            : draft
+        );
+      }
+      if (path === "/api/v1/sales" && method === "POST") {
+        saleBodies.push(JSON.parse(init.body));
+        return json({ id: 904, reference_id: "SAL-000004", total: 400, outstanding_credit: 300 }, 201);
+      }
+      return json({});
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>
+    );
+    const input = await screen.findByLabelText("Command");
+    const say = async (text) => {
+      fireEvent.change(input, { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: /process command/i }));
+    };
+    await say("Ramesh bought two kg Basmati Rice");
+    await screen.findByTestId("sale-review-card");
+
+    amount = 900;
+    await say("change cash payment to 900");
+    expect(await screen.findByText(/more than the bill total/)).toBeTruthy();
+    expect(saleBodies.length).toBe(0);
+
+    amount = 100;
+    await say("change cash payment to 100");
+    expect(await screen.findByText(/100 rupees paid by cash and 300 rupees credit/)).toBeTruthy();
+
+    await say("yes");
+    await waitFor(() => expect(saleBodies.length).toBe(1));
+    expect(saleBodies[0].payments).toEqual([{ method: "cash", amount: 100, reference_no: null }]);
+  });
+
   it("renders SaleHistoryPage Paid column without NaN using net_completed_payments", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       const path = new URL(url, "http://localhost").pathname;

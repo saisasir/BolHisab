@@ -172,7 +172,9 @@ export function reviewReducer(state, event) {
       if (!EDITABLE_FIELDS.includes(event.field)) return state;
       const draft = { ...state.draft, [event.field]: event.value, idempotencyKey: event.key };
       // A new typed name must not keep the old customer's id; the server then resolves the name.
-      if (event.field === "customer" && event.value !== state.draft.customer) draft.customerId = null;
+      if (event.field === "customer" && event.value !== state.draft.customer) {
+        Object.assign(draft, { customerId: null, householdId: null, purchasedByCustomerId: null, paidByCustomerId: null });
+      }
       return { ...state, draft };
     }
 

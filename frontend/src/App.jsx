@@ -75,7 +75,15 @@ import {
 import { browserSpeaker, spokenRupees } from "./speech";
 import { createVoiceSession } from "./voice";
 import { executeVoiceCommand, resolveVoiceCommand } from "./voiceCommands";
-import { parseAmountCorrection, parseQuantityCorrection } from "./draftCorrection";
+import {
+  parseAmountCorrection,
+  parseCustomerCorrection,
+  parsePaymentCorrection,
+  parseQuantityCorrection,
+  resolveCustomerName,
+  saleSpeech,
+  saleTotalPaise,
+} from "./draftCorrection";
 
 const EXAMPLES = ['"Ramesh credit 500"', '"Ramesh paid 300"', '"Record 250 expense for vegetables"'];
 
@@ -310,7 +318,13 @@ function WorkspaceShell() {
       return;
     }
 
+    if (saleDraft || (flow.status === STATUS.REVIEWING && flow.draft)) {
+      const spokenName = parseCustomerCorrection(text);
+      if (spokenName) return correctCustomer(spokenName);
+    }
     if (saleDraft) {
+      const payment = parsePaymentCorrection(text);
+      if (payment) return correctSalePayment(payment);
       const correction = parseQuantityCorrection(text, saleDraft.items);
       if (correction) return correctSaleQuantity(correction);
     }
@@ -388,7 +402,9 @@ function WorkspaceShell() {
           idempotencyKey: newIdempotencyKey(),
         });
         dispatch({ type: "INTERPRET_ERR", message: result.message });
-        speakMessage(result.message);
+        speakMessage(
+          voiceResponseLocale && voiceResponseLocale !== "en-IN" ? result.message : saleSpeech(result)
+        );
         return;
       }
       if (result.action === "inventory_draft") {
@@ -509,7 +525,11 @@ function WorkspaceShell() {
           ...prev,
           items: prev.items.map((it, i) => (i === correction.index ? { ...it, quantity } : it)),
         }));
-        reply = `Changed ${item.product_name} to ${quantity} ${item.unit_code}. Say yes to save, or no to cancel.`;
+        const updated = {
+          ...saleDraft,
+          items: saleDraft.items.map((it, i) => (i === correction.index ? { ...it, quantity } : it)),
+        };
+        reply = `Changed ${item.product_name} to ${quantity} ${item.unit_code}. ${saleSpeech(updated)}`;
       }
     } catch (err) {
       reply = err.message;
@@ -517,6 +537,60 @@ function WorkspaceShell() {
       inFlight.current = false;
     }
     say(reply);
+  }
+
+  function correctCustomer(spoken) {
+    const say = (reply) => {
+      setVoiceFeedback(reply);
+      speakMessage(reply);
+    };
+    const found = resolveCustomerName(spoken, customers);
+    if (found.ambiguous) return say(`Which one: ${found.ambiguous.join(" or ")}? Say the full name.`);
+    if (found.none) return say(`I don't know a customer named ${spoken}. Say the name again, or add them first.`);
+    const { customer } = found;
+    if (saleDraft) {
+      setSaleDraft((prev) => ({
+        ...prev,
+        customer_id: customer.id,
+        customer_name: customer.name,
+        household_id: null,
+        household_name: null,
+        purchased_by_customer_id: null,
+        purchased_by_name: null,
+        paid_by_customer_id: null,
+      }));
+      return say(`Customer is now ${customer.name}. ${saleSpeech({ ...saleDraft, customer_name: customer.name })}`);
+    }
+    editDraft("customer", customer.name);
+    editDraft("customerId", customer.id);
+    say(`Customer is now ${customer.name}. Say yes to save, or no to cancel.`);
+  }
+
+  async function correctSalePayment({ method, phrase }) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    let reply = "I couldn't understand that amount. Say it again, for example: change cash payment to 200.";
+    try {
+      const parsed = await interpretText(`expense ${phrase}`, { inputLanguage: voiceInputLocale });
+      if (parsed.action === "transaction" && parsed.kind === "expense" && Number(parsed.amount) >= 0) {
+        const others = (saleDraft.payments || []).filter((p) => p.method !== method);
+        const payments = Number(parsed.amount) > 0 ? [...others, { method, amount: Number(parsed.amount) }] : others;
+        const updated = { ...saleDraft, payments };
+        const paidPaise = payments.reduce((sum, p) => sum + Math.round(Number(p.amount) * 100), 0);
+        if (paidPaise > saleTotalPaise(saleDraft)) {
+          reply = "That is more than the bill total. Say a smaller amount.";
+        } else {
+          setSaleDraft(updated);
+          reply = `Changed ${method} payment. ${saleSpeech(updated)}`;
+        }
+      }
+    } catch (err) {
+      reply = err.message;
+    } finally {
+      inFlight.current = false;
+    }
+    setVoiceFeedback(reply);
+    speakMessage(reply);
   }
 
   async function correctDraftAmount(spoken) {

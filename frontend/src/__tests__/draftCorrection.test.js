@@ -37,3 +37,44 @@ describe("parseQuantityCorrection", () => {
     expect(parseQuantityCorrection("make it two", [])).toBeNull();
   });
 });
+
+import {
+  parseCustomerCorrection,
+  parsePaymentCorrection,
+  resolveCustomerName,
+  saleSpeech,
+} from "../draftCorrection";
+
+describe("customer, payment and read-back helpers", () => {
+  it("parses customer corrections", () => {
+    expect(parseCustomerCorrection("No, the customer is Suresh")).toBe("Suresh");
+    expect(parseCustomerCorrection("customer is Mahesh Gupta.")).toBe("Mahesh Gupta");
+    expect(parseCustomerCorrection("change customer to Dinesh")).toBe("Dinesh");
+    expect(parseCustomerCorrection("make it 600")).toBeNull();
+  });
+
+  it("parses payment corrections", () => {
+    expect(parsePaymentCorrection("Change cash payment to 200")).toEqual({ method: "cash", phrase: "200" });
+    expect(parsePaymentCorrection("make upi two hundred")).toEqual({ method: "upi", phrase: "two hundred" });
+    expect(parsePaymentCorrection("make it 600")).toBeNull();
+  });
+
+  it("resolves names without guessing between two people", () => {
+    const list = [{ name: "Mahesh Gupta" }, { name: "Mahesh Kumar" }, { name: "Dinesh" }];
+    expect(resolveCustomerName("dinesh", list)).toEqual({ customer: list[2] });
+    expect(resolveCustomerName("Mahesh", list)).toEqual({ ambiguous: ["Mahesh Gupta", "Mahesh Kumar"] });
+    expect(resolveCustomerName("Mahesh Kumar", list)).toEqual({ customer: list[1] });
+    expect(resolveCustomerName("Zed", list)).toEqual({ none: true });
+  });
+
+  it("reads back customer, items, total and the cash and credit split", () => {
+    const draft = {
+      customer_name: "Suresh",
+      items: [{ product_name: "rice", quantity: 2, unit_code: "kg", selling_price: "60.00" }],
+      payments: [{ method: "cash", amount: 100 }],
+    };
+    expect(saleSpeech(draft)).toBe(
+      "Suresh, 2 kg rice, total 120 rupees. 100 rupees paid by cash and 20 rupees credit. Say yes to save, or no to cancel."
+    );
+  });
+});
