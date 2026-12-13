@@ -147,3 +147,22 @@ def test_first_name_matching_one_customer_asks_did_you_mean(store):
     assert out["action"] == "clarify"
     assert out["options"] == ["Kavita Rao"]
     assert out["message"].startswith("Did you mean Kavita Rao")
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("Dinesh credited 400", "credit"),
+        ("Dinesh credits 400", "credit"),
+        ("Dinesh borrowed 400", "credit"),
+        ("Dinesh repaid 400", "payment"),
+        ("Dinesh settled 400", "payment"),
+        ("Dinesh deposited 400", "payment"),
+        ("Dinesh pays 400", "payment"),
+        ("Dinesh paying 400", "payment"),
+    ],
+)
+def test_natural_verb_forms_make_the_right_draft(store, text, kind):
+    out = _say(store, text)
+    assert out["action"] == "transaction", out
+    assert out["kind"] == kind and out["amount"] == 400

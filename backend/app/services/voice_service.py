@@ -29,6 +29,9 @@ MAX_NOTE_LEN = 200
 
 CREDIT_WORDS = (
     "credit",
+    "credited",
+    "credits",
+    "borrowed",
     "udhaar",
     "udhar",
     "udhari",
@@ -70,6 +73,11 @@ CREDIT_WORDS = (
 )
 PAYMENT_WORDS = (
     "paid",
+    "pays",
+    "paying",
+    "repaid",
+    "settled",
+    "deposited",
     "payment",
     "received",
     "collected",
