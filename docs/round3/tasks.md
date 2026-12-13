@@ -62,7 +62,7 @@ Changes this plan makes beyond the design text. Confirm each one.
     - _Design: Delivery Plan, steps 1 and 2_
 
   - [x] 1.2 Commit the spec folder on the new branch
-    - Stage only `.kiro/specs/round3-stabilisation-core-feature/`.
+    - Stage only `docs/round3/`.
     - Commit with a message that names the spec.
     - _Requirements: 1.2_
     - _Design: Delivery Plan, commit 1_
@@ -139,7 +139,7 @@ Changes this plan makes beyond the design text. Confirm each one.
   - [x] 3.5 Run the regression tests against `05f83ad` and record the result
     - Create a git worktree at `%TEMP%\bolhisab-r2` from `05f83ad`. Copy the three regression test files, `frontend/vite.config.js`, and `frontend/eslint.config.js` into it. Install the frontend dependencies there from the pinned `package.json`.
     - Run `python -m pytest tests/test_regressions.py tests/test_regressions_save.py` and `npm run test -- regressions` in the worktree.
-    - Write each test name with its pass or fail result to `.kiro/specs/round3-stabilisation-core-feature/regression-baseline.md`. The expected result is that every test fails.
+    - Write each test name with its pass or fail result to `docs/round3/regression-baseline.md`. The expected result is that every test fails.
     - Stop and report to the user if any test passes on `05f83ad`. That test does not reproduce its defect.
     - _Requirements: 14.1_
     - _Design: Delivery Plan, step 4_
@@ -553,7 +553,7 @@ Changes this plan makes beyond the design text. Confirm each one.
 
   - [x] 18.7 Run the layout check and save screenshots
     - Run `npm run e2e` in `frontend/`. Assert no horizontal scroll at each width and that the review card controls are visible at 375 pixels.
-    - Save screenshots to `.kiro/specs/round3-stabilisation-core-feature/screenshots/`.
+    - Save screenshots to `docs/round3/screenshots/`.
     - Record the results in the final report. A person still needs to view the screenshots (see task 20.1).
     - _Requirements: 14.8, 7.7_
     - _Design: Testing Strategy, Manual checks_

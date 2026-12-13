@@ -559,10 +559,10 @@ Req 14.8 requires a layout check at 375, 768, and 1440 pixels. The check is manu
 
 ## Delivery Plan (Branch-Based)
 
-1. Confirm the starting point. `main` and `origin/main` are at `05f83ad` (checked with `git log`). The untracked `.kiro/` folder and `thumbnail.jpg` are not part of the code change.
+1. Confirm the starting point. `main` and `origin/main` are at `05f83ad` (checked with `git log`). The untracked `thumbnail.jpg` is not part of the code change.
 2. Create the branch from that commit: `git switch -c round3-stabilisation`. Untracked files carry over. Do not commit `thumbnail.jpg` unless the user asks.
 3. Commit in this order, so each commit has one purpose:
-   1. Spec files (`.kiro/specs/round3-stabilisation-core-feature/`).
+   1. Spec files (`docs/round3/`).
    2. Failing regression tests for F-01 to F-08, and a note that they fail at `05f83ad`.
    3. Backend: interpreter, store, security modules, validation, error handlers, idempotency, undo.
    4. Frontend: api, voice, review reducer, speech, error boundary, App wiring, Vite config, pinned `package.json`, `package-lock.json`.

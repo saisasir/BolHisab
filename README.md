@@ -105,9 +105,7 @@ cd frontend
 npm run lint
 npm test -- --run
 npm run build
-npm run e2e             # runs maintained mocked Playwright specs (excludes ad-hoc probe-buttons.spec.js)
-# Optional ad-hoc screenshot probe against a live dev server on port 5173:
-# npm run e2e:probe
+npm run e2e             # runs maintained mocked Playwright specs
 ```
 
 ### PostgreSQL Staging / CI Verification Plan

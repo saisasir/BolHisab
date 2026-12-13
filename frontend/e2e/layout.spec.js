@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SCREENSHOT_DIR = path.resolve(here, "../../.kiro/specs/round3-stabilisation-core-feature/screenshots");
+const SCREENSHOT_DIR = path.resolve(here, "../../docs/round3/screenshots");
 const WIDTHS = [375, 768, 1440];
 
 const DASHBOARD = { total_outstanding: 750, collected_today: 0, credit_today: 0, expenses_today: 0 };

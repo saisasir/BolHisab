@@ -13,7 +13,7 @@ Date: December 9, 2026.
 
 ## 2. Issues discovered
 
-Audit findings are listed in the requirements (`.kiro/specs/round3-stabilisation-core-feature/requirements.md`, table of F-01 to F-22). Priority levels: P0 critical, P1 high, P2 medium, P3 low. No issue was P0. P1 issues were:
+Audit findings are listed in the requirements (`docs/round3/requirements.md`, table of F-01 to F-22). Priority levels: P0 critical, P1 high, P2 medium, P3 low. No issue was P0. P1 issues were:
 
 | ID | Finding | Status |
 |----|---------|--------|
@@ -61,7 +61,7 @@ All eight P1 regressions were written before the fix and run against `05f83ad` f
 **Created**
 - Backend: `app/store.py`, `app/interpreter.py`, `app/security.py`, `requirements-dev.txt`, `pytest.ini`, `ruff.toml`, `mypy.ini`, `tests/conftest.py`, `tests/test_regressions.py`, `tests/test_regressions_save.py`, `tests/test_interpreter_properties.py`, `tests/test_ledger_properties.py`, `tests/test_api_examples.py`.
 - Frontend: `src/api.js`, `src/reviewMachine.js`, `src/voice.js`, `src/speech.js`, `src/ErrorBoundary.jsx`, `vite.config.js`, `eslint.config.js`, `package-lock.json`, `playwright.config.js`, `e2e/layout.spec.js`, `.dockerignore`, and tests under `src/__tests__/` (`regressions`, `api`, `api-failures`, `reviewMachine`, `voice`, `speech`, `App.flow`).
-- Spec: `.kiro/specs/round3-stabilisation-core-feature/` (requirements, design, tasks, regression baseline, six screenshots).
+- Spec: `docs/round3/` (requirements, design, tasks, regression baseline, six screenshots).
 - This report.
 
 **Modified**
@@ -98,7 +98,7 @@ Property tests run 100 generated cases each: amount round trip, no fabricated na
 
 **Not run:** the Docker build (the Docker daemon is not running on this machine), and the nginx config syntax check (nginx is not installed here). The Playwright layout check uses a mocked API.
 
-**Human review pending (task 20.1):** the screenshots in `.kiro/specs/round3-stabilisation-core-feature/screenshots/`. The 375 px main screen and review card have been reviewed. The 768 and 1440 px screenshots have not.
+**Human review pending (task 20.1):** the screenshots in `docs/round3/screenshots/`. The 375 px main screen and review card have been reviewed. The 768 and 1440 px screenshots have not.
 
 ## 8. Remaining limitations
 
