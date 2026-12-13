@@ -123,3 +123,17 @@ def test_bare_number_with_buy_verb_asks_what_it_means(store, text):
 def test_explicit_rupees_still_make_a_draft(store, text):
     out = _say(store, text)
     assert out["action"] == "transaction", out
+
+
+def test_customer_and_their_household_name_are_one_person_not_an_ambiguity(store):
+    client, headers = store
+    custs = {c["name"]: c["id"] for c in client.get("/api/v1/customers", headers=headers).json()}
+    made = client.post(
+        "/api/v1/households",
+        headers=headers,
+        json={"primary_customer_id": custs["Dinesh"], "household_name": "Dinesh Family"},
+    )
+    assert made.status_code in (200, 201), made.text
+    out = _say(store, "Dinesh paid 300")
+    assert out["action"] == "transaction", out
+    assert out["customer"] == "Dinesh"

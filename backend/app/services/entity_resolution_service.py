@@ -322,6 +322,10 @@ def scan_command_entities(
                 break
         if not subsumed:
             cands = sorted((e for _, e in items), key=lambda e: (-e.confidence, e.customer_id))
+            # "Ramesh" can match the customer and a household whose primary is the same
+            # customer. That is one person, not an ambiguity: keep a single candidate.
+            if len({e.customer_id for e in cands}) == 1:
+                cands = [next((e for e in cands if e.matched_by == "household"), cands[0])]
             accepted.append((term_low, pos, cands))
 
     accepted.sort(key=lambda t: (t[1], t[0]))
