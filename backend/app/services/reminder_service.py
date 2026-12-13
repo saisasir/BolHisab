@@ -45,7 +45,10 @@ def is_safe_rewrite(text: str, name: str, amt: str) -> bool:
     return name in text and numbers == {amt}
 
 
-def _groq_rewrite(base: str, language: str) -> str | None:
+REMINDER_TASK = "payment reminder"
+
+
+def _groq_rewrite(base: str, language: str, task: str = REMINDER_TASK) -> str | None:
     key = os.getenv("GROQ_API_KEY", "").strip()
     if not key:
         return None
@@ -56,9 +59,9 @@ def _groq_rewrite(base: str, language: str) -> str | None:
             {
                 "role": "system",
                 "content": (
-                    f"Rewrite this shop payment reminder in polite, natural {language}. "
-                    "One or two short sentences. Keep the customer name and the amount "
-                    "exactly as written. Do not add any other number. "
+                    f"Rewrite this shop {task} in polite, natural {language}. "
+                    "Keep every name and every amount exactly as written. "
+                    "Do not add, remove or change any number. Keep it short. "
                     "Reply with the message only."
                 ),
             },

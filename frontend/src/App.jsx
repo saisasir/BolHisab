@@ -53,6 +53,7 @@ import AuthScreen from "./components/AuthScreen";
 import BillingPage from "./components/BillingPage";
 import CustomersPage from "./components/CustomersPage";
 import DuesCard from "./components/DuesCard";
+import SummaryCard from "./components/SummaryCard";
 import HouseholdsPage from "./components/HouseholdsPage";
 import InventoryPage from "./components/InventoryPage";
 import ProductsPage from "./components/ProductsPage";
@@ -1374,6 +1375,7 @@ function WorkspaceShell() {
                 />
               </section>
               <DuesCard money={money} refreshKey={customers} />
+              <SummaryCard />
               <div className="section-grid">
                 <section className="panel">
                   <div className="panel-heading">

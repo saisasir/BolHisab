@@ -18,6 +18,7 @@ from app.routers import (
     customers,
     health,
     households,
+    insights,
     inventory,
     ledger,
     sales,
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
     application.include_router(stores.router)
     application.include_router(customers.router)
     application.include_router(households.router)
+    application.include_router(insights.router)
     application.include_router(catalogue.router)
     application.include_router(inventory.router)
     application.include_router(sales.router)

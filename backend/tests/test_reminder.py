@@ -156,3 +156,48 @@ def test_groq_request_sends_app_user_agent(monkeypatch):
     monkeypatch.setattr(rs.urllib.request, "urlopen", fake_urlopen)
     assert rs._groq_rewrite("x", "Hindi") == "Anil Rao, Rs 680 baaki hai."
     assert seen == {"ua": "BolHisab/1.0", "auth": "Bearer gsk_test"}
+
+
+def test_daily_summary_numbers_come_from_the_ledger(owed, monkeypatch):
+    from app.services import summary_service as ss
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    client, headers, *_ = owed
+    dash = client.get("/api/v1/dashboard", headers=headers).json()
+    res = client.post("/api/v1/insights/daily-summary", headers=headers, json={"language": "hi"})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["source"] == "template" and body["language"] == "hi"
+    assert ss.format_amount(round(dash["total_outstanding"] * 100)) in body["message"]
+    assert "Anil Rao" in body["message"]
+
+
+def test_summary_ai_text_must_keep_every_number_and_name(owed, monkeypatch):
+    client, headers, *_ = owed
+    sent = {}
+
+    def fake(base, lang, task="x"):
+        sent["base"] = base
+        return sent.get("reply", base)
+
+    monkeypatch.setattr(rs, "_groq_rewrite", fake)
+    plain = client.post("/api/v1/insights/daily-summary", headers=headers, json={}).json()
+    assert plain["source"] == "ai"  # unchanged text is safe
+    sent["reply"] = sent["base"].replace("680", "690")
+    bad = client.post("/api/v1/insights/daily-summary", headers=headers, json={}).json()
+    assert bad["source"] == "template" and "680" in bad["message"]
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("Rs 10 and Rs 20, Anil", True),
+        ("Rs 10 and Rs 25, Anil", False),
+        ("Rs 10, Anil", False),
+        ("Rs 10 and Rs 20", False),
+    ],
+)
+def test_is_safe_summary(text, ok):
+    from app.services import summary_service as ss
+
+    assert ss.is_safe_summary(text, {"10", "20"}, ["Anil"]) is ok
