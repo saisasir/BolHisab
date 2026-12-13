@@ -137,3 +137,13 @@ def test_customer_and_their_household_name_are_one_person_not_an_ambiguity(store
     out = _say(store, "Dinesh paid 300")
     assert out["action"] == "transaction", out
     assert out["customer"] == "Dinesh"
+
+
+def test_first_name_matching_one_customer_asks_did_you_mean(store):
+    client, headers = store
+    made = client.post("/api/v1/customers", headers=headers, json={"name": "Kavita Rao"})
+    assert made.status_code in (200, 201), made.text
+    out = _say(store, "Kavita paid 300")
+    assert out["action"] == "clarify"
+    assert out["options"] == ["Kavita Rao"]
+    assert out["message"].startswith("Did you mean Kavita Rao")

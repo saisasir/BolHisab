@@ -1485,6 +1485,13 @@ def interpret_with_entities(
             n for n in customer_repo.known_names(db, store_id)
             if n.casefold() != name.casefold() and n.casefold().split()[:1] == [name.casefold()]
         ]
+        if len(first_name_hits) == 1:
+            return Clarify(
+                message=translate(locale, "clarify_one_customer", customer=first_name_hits[0]),
+                options=first_name_hits,
+                message_key="clarify_one_customer",
+                message_params={"customer": first_name_hits[0]},
+            )
         if first_name_hits:
             return Clarify(
                 message=translate(
