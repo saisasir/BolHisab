@@ -132,3 +132,27 @@ def test_dues_skips_settled_customers(owed):
     )
     assert pay.status_code == 200, pay.text
     assert "Anil Rao" not in _dues(client, headers, 0)[0]
+
+
+def test_groq_request_sends_app_user_agent(monkeypatch):
+    seen = {}
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, *a):
+            return b'{"choices":[{"message":{"content":"Anil Rao, Rs 680 baaki hai."}}]}'
+
+    def fake_urlopen(req, timeout):
+        seen["ua"] = req.get_header("User-agent")
+        seen["auth"] = req.get_header("Authorization")
+        return _Resp()
+
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    monkeypatch.setattr(rs.urllib.request, "urlopen", fake_urlopen)
+    assert rs._groq_rewrite("x", "Hindi") == "Anil Rao, Rs 680 baaki hai."
+    assert seen == {"ua": "BolHisab/1.0", "auth": "Bearer gsk_test"}

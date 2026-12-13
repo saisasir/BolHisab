@@ -50,7 +50,7 @@ def _groq_rewrite(base: str, language: str) -> str | None:
     if not key:
         return None
     body = {
-        "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         "temperature": 0.3,
         "messages": [
             {
@@ -68,7 +68,11 @@ def _groq_rewrite(base: str, language: str) -> str | None:
     req = urllib.request.Request(
         GROQ_URL,
         data=json.dumps(body).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "BolHisab/1.0",  # Groq's firewall rejects the default urllib agent
+        },
         method="POST",
     )
     try:

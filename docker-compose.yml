@@ -14,7 +14,7 @@ services:
       - DATABASE_PATH=/app/data/bolhisab.db
       - TRUST_PROXY_HEADERS=true
       - GROQ_API_KEY=${GROQ_API_KEY:-}
-      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
   frontend:
     build: ./frontend
     ports:
