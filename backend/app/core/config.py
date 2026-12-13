@@ -87,8 +87,9 @@ def resolve_database_url() -> str:
     """Return SQLAlchemy database URL (PostgreSQL if DATABASE_URL set, else SQLite)."""
     explicit_url = os.getenv("DATABASE_URL", "").strip()
     if explicit_url:
-        if explicit_url.startswith("postgres://"):
-            return explicit_url.replace("postgres://", "postgresql+psycopg://", 1)
+        for prefix in ("postgres://", "postgresql://"):  # Neon and Heroku style URLs
+            if explicit_url.startswith(prefix):
+                return "postgresql+psycopg://" + explicit_url[len(prefix):]
         return explicit_url
     db_path = Path(resolve_db_path()).resolve()
     return f"sqlite:///{db_path.as_posix()}"

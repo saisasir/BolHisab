@@ -201,3 +201,11 @@ def test_is_safe_summary(text, ok):
     from app.services import summary_service as ss
 
     assert ss.is_safe_summary(text, {"10", "20"}, ["Anil"]) is ok
+
+
+@pytest.mark.parametrize("prefix", ["postgres://", "postgresql://"])
+def test_hosted_postgres_urls_use_the_psycopg_driver(monkeypatch, prefix):
+    from app.core.config import resolve_database_url
+
+    monkeypatch.setenv("DATABASE_URL", prefix + "user:pw@host/db?sslmode=require")
+    assert resolve_database_url() == "postgresql+psycopg://user:pw@host/db?sslmode=require"
