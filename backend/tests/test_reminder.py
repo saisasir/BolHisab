@@ -95,3 +95,40 @@ def test_no_key_means_no_network_call(monkeypatch):
 def test_amount_formatting():
     assert rs.format_amount(68000) == "680"
     assert rs.format_amount(68050) == "680.50"
+
+
+def _dues(client, headers, days):
+    items = client.get(f"/api/v1/customers/dues?days={days}", headers=headers).json()["items"]
+    return {i["name"]: i for i in items}, [i["name"] for i in items]
+
+
+def test_dues_list_filters_by_days_and_orders_by_amount(owed):
+    client, headers, *_ = owed
+    made = client.post("/api/v1/customers", headers=headers, json={"name": "Big Debtor"}).json()
+    save = client.post(
+        "/api/v1/transactions",
+        headers=headers,
+        json={"kind": "credit", "customer": "Big Debtor", "customer_id": made["id"],
+              "amount": 900, "idempotency_key": "dues-big-debtor"},
+    )
+    assert save.status_code == 200, save.text
+    by_name, order = _dues(client, headers, 0)
+    assert by_name["Anil Rao"]["outstanding_paise"] == 68000
+    assert by_name["Big Debtor"]["never_paid"] is True
+    assert order.index("Big Debtor") < order.index("Anil Rao")
+    # both credits are from today, so a 7-day rule does not list them yet
+    by_name, _ = _dues(client, headers, 7)
+    assert "Anil Rao" not in by_name and "Big Debtor" not in by_name
+
+
+def test_dues_skips_settled_customers(owed):
+    client, headers, anil_id, _ = owed
+    assert "Anil Rao" in _dues(client, headers, 0)[0]
+    pay = client.post(
+        "/api/v1/transactions",
+        headers=headers,
+        json={"kind": "payment", "customer": "Anil Rao", "customer_id": anil_id,
+              "amount": 680, "idempotency_key": "dues-anil-payment"},
+    )
+    assert pay.status_code == 200, pay.text
+    assert "Anil Rao" not in _dues(client, headers, 0)[0]

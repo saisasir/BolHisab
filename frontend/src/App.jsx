@@ -52,6 +52,7 @@ import { AuthProvider, useAuth } from "./AuthContext";
 import AuthScreen from "./components/AuthScreen";
 import BillingPage from "./components/BillingPage";
 import CustomersPage from "./components/CustomersPage";
+import DuesCard from "./components/DuesCard";
 import HouseholdsPage from "./components/HouseholdsPage";
 import InventoryPage from "./components/InventoryPage";
 import ProductsPage from "./components/ProductsPage";
@@ -1372,6 +1373,7 @@ function WorkspaceShell() {
                   tone="rose"
                 />
               </section>
+              <DuesCard money={money} refreshKey={customers} />
               <div className="section-grid">
                 <section className="panel">
                   <div className="panel-heading">

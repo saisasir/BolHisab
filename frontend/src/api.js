@@ -407,6 +407,10 @@ export async function getCustomerDetail(customerId) {
   return requestJson(`/api/v1/customers/${encodeURIComponent(customerId)}`, {}, READ);
 }
 
+export async function getCustomersDue(days = 7) {
+  return requestJson(`/api/v1/customers/dues?days=${encodeURIComponent(days)}`, {}, READ);
+}
+
 export async function getCustomerReminder(customerId, language) {
   return requestJson(`/api/v1/customers/${encodeURIComponent(customerId)}/reminder`, {
     method: "POST",

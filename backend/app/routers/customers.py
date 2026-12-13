@@ -88,6 +88,15 @@ def create_customer(
         )
 
 
+@router.get("/dues")
+def customers_due(
+    days: int = Query(default=7, ge=0, le=365),
+    ctx: StoreContext = Depends(get_store_context),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return reminder_service.list_due(db, store_id=ctx.store_id, today=store.today_ist(), days=days)
+
+
 @router.get("/{customer_id}")
 def get_customer(
     customer_id: int,

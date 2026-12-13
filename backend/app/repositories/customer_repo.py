@@ -262,6 +262,22 @@ def balance_paise_for(db: Session, store_id: int, customer_id: int) -> int:
     return int(db.execute(stmt).scalar_one())
 
 
+def last_payment_and_first_credit(
+    db: Session, store_id: int
+) -> dict[int, tuple[str | None, str | None]]:
+    """Per customer: (latest payment timestamp, earliest credit timestamp)."""
+    stmt = (
+        select(
+            Transaction.customer_id,
+            func.max(case((Transaction.kind == "payment", Transaction.created_at))),
+            func.min(case((Transaction.kind == "credit", Transaction.created_at))),
+        )
+        .where(Transaction.store_id == store_id, Transaction.customer_id.is_not(None))
+        .group_by(Transaction.customer_id)
+    )
+    return {int(cid): (last_pay, first_credit) for cid, last_pay, first_credit in db.execute(stmt)}
+
+
 def transaction_count_for(db: Session, store_id: int, customer_id: int) -> int:
     return int(
         db.execute(

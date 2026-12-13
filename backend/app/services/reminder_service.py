@@ -11,6 +11,7 @@ import json
 import os
 import re
 import urllib.request
+from datetime import date
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -103,3 +104,30 @@ def build_reminder(
         "customer_name": cust.name,
         "phone": cust.phone,
     }
+
+
+def list_due(db: Session, *, store_id: int, today: date, days: int = 7) -> dict[str, Any]:
+    """Customers owing money with no payment for `days` days (never paid: since first credit)."""
+    dates = customer_repo.last_payment_and_first_credit(db, store_id)
+    items = []
+    for c in customer_repo.list_customers_with_balances(db, store_id):
+        owed = c["balance_paise"]
+        last_pay, first_credit = dates.get(c["id"], (None, None))
+        since = last_pay or first_credit
+        if owed <= 0 or since is None:
+            continue
+        waited = (today - date.fromisoformat(since[:10])).days
+        if waited < days:
+            continue
+        items.append(
+            {
+                "customer_id": c["id"],
+                "name": c["name"],
+                "phone": c["phone"],
+                "outstanding_paise": owed,
+                "days_since": waited,
+                "never_paid": last_pay is None,
+            }
+        )
+    items.sort(key=lambda i: (-i["outstanding_paise"], i["name"]))
+    return {"days": days, "items": items, "total_paise": sum(i["outstanding_paise"] for i in items)}
