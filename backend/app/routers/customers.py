@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app import store
@@ -18,7 +19,7 @@ from app.schemas.customer import (
     CustomerOutPhase2,
     CustomerUpdate,
 )
-from app.services import customer_service
+from app.services import customer_service, reminder_service
 from app.services.ledger_service import CustomerNotFound
 
 router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
@@ -208,3 +209,26 @@ def get_customer_statement(
         raise HTTPException(
             status_code=404, detail="Customer not found in the active store."
         ) from None
+
+
+class ReminderRequest(BaseModel):
+    language: str = "en"
+
+
+@router.post("/{customer_id}/reminder")
+def customer_reminder(
+    customer_id: int,
+    payload: ReminderRequest,
+    ctx: StoreContext = Depends(get_store_context),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    try:
+        return reminder_service.build_reminder(
+            db, store_id=ctx.store_id, customer_id=customer_id, language=payload.language
+        )
+    except CustomerNotFound:
+        raise HTTPException(
+            status_code=404, detail="Customer not found in the active store."
+        ) from None
+    except reminder_service.NothingDue:
+        raise HTTPException(status_code=409, detail="This customer has nothing due.") from None

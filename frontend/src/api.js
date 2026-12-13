@@ -407,6 +407,13 @@ export async function getCustomerDetail(customerId) {
   return requestJson(`/api/v1/customers/${encodeURIComponent(customerId)}`, {}, READ);
 }
 
+export async function getCustomerReminder(customerId, language) {
+  return requestJson(`/api/v1/customers/${encodeURIComponent(customerId)}/reminder`, {
+    method: "POST",
+    body: { language },
+  });
+}
+
 export async function updateCustomer(customerId, payload) {
   return requestJson(`/api/v1/customers/${encodeURIComponent(customerId)}`, {
     method: "PATCH",

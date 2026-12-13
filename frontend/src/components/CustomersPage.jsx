@@ -13,6 +13,7 @@ import {
   updateCustomer,
 } from "../api";
 import { newIdempotencyKey } from "../reviewMachine";
+import ReminderBox from "./ReminderBox";
 import StatementView from "./StatementView";
 
 function BalanceTag({ item, money, t }) {
@@ -389,6 +390,8 @@ export default function CustomersPage({
             </form>
           </div>
         </div>
+
+        {Number(detail.outstanding || 0) > 0 ? <ReminderBox customerId={detail.id} /> : null}
 
         <StatementView
           statement={statement}
