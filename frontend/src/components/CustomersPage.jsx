@@ -52,6 +52,7 @@ export default function CustomersPage({
 
   const [selectedId, setSelectedId] = useState(initialCustomerId);
   const [detail, setDetail] = useState(null);
+  const [phoneInput, setPhoneInput] = useState("");
   const [statement, setStatement] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [stmtFilter, setStmtFilter] = useState({ startDate: "", endDate: "" });
@@ -159,6 +160,20 @@ export default function CustomersPage({
         return;
       }
       setFormError(err.message);
+    }
+  }
+
+  async function handleSavePhone(e) {
+    e.preventDefault();
+    if (!detail) return;
+    setActionMsg("");
+    try {
+      await updateCustomer(detail.id, { phone: phoneInput.trim() });
+      setPhoneInput("");
+      await loadDetail(detail.id);
+      await loadList();
+    } catch (err) {
+      setActionMsg(err.message);
     }
   }
 
@@ -299,6 +314,18 @@ export default function CustomersPage({
               {detail.address ? ` · ${detail.address}` : ""}
             </p>
             {detail.notes && <small>{detail.notes}</small>}
+            <form className="inline-alias-form" onSubmit={handleSavePhone} style={{ marginTop: 8 }}>
+              <input
+                aria-label="Phone number"
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder={detail.phone ? "Change phone number" : "Add phone number"}
+              />
+              <button type="submit" className="secondary-btn" disabled={!phoneInput.trim()}>
+                Save phone
+              </button>
+            </form>
           </div>
           <div className="detail-balance-box">
             <small>

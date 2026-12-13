@@ -21,7 +21,7 @@ export default function DuesCard({ money, refreshKey }) {
   if (!dues || !Array.isArray(dues.items)) return null;
 
   return (
-    <section className="panel" data-testid="dues-card">
+    <section className="panel" data-testid="dues-card" style={{ marginBottom: 16 }}>
       <div className="panel-heading">
         <div>
           <h3>Payments due</h3>
@@ -48,7 +48,7 @@ export default function DuesCard({ money, refreshKey }) {
               <b>{item.name}</b> owes {money(item.outstanding_paise / 100)}
               <small>
                 {" "}
-                · {item.never_paid ? "never paid" : "last paid"}{" "}
+                · {item.never_paid ? "never paid, credit given" : "last paid"}{" "}
                 {item.days_since === 0 ? "today" : `${item.days_since} days ago`}
               </small>
             </span>

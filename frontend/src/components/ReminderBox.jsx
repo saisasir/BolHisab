@@ -62,11 +62,21 @@ export default function ReminderBox({ customerId }) {
               {copied ? "Copied" : "Copy"}
             </button>
             {wa ? (
-              <a className="secondary-btn" href={wa} target="_blank" rel="noreferrer">
+              <a
+                className="secondary-btn"
+                style={{ background: "var(--emerald)", color: "var(--white)" }}
+                href={wa}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Open in WhatsApp
               </a>
             ) : (
-              <small>Add a phone number to open WhatsApp.</small>
+              <small>
+                {reminder.phone
+                  ? "The saved phone number looks too short. It needs 10 digits."
+                  : "Add a phone number to open WhatsApp."}
+              </small>
             )}
           </div>
         </div>
